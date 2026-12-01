@@ -1,0 +1,432 @@
+AI-Powered Java Code Review and Quality Monitoring System
+
+Detailed implementation plan — original project scope
+
+Your project will have five main modules:
+1. Dashboard
+2. GitHub Pull Request Analysis
+3. Code Issue Detection
+4. AI Explanations and Recommendations
+5. Code Quality Scores and Analytics
+The goal is to build a working project in approximately 3 months, using free tools wherever possible. Project review rating.txt
+ Generate Abstract.txt
+
+1. What the finished system will do
+Think of it as an automatic Java-code teacher.
+
+A developer creates a Pull Request (PR) on GitHub. Your system retrieves the changed Java files, checks them for common coding problems, asks an AI model to explain the detected problems, saves the results, and displays everything on a dashboard.
+The complete workflow
+1. Developer creates a GitHub Pull Request
+   
+   A PR contains code changes that the developer wants reviewed.
+2. Your backend retrieves the changed Java files
+   
+   It focuses on the files changed in that PR.
+3. JavaParser checks the code
+   
+   It looks for empty catch blocks, long methods, poor naming and other selected code-quality issues.
+4. AI explains the detected issues
+   
+   It explains what is wrong and suggests how the developer could improve the code.
+5. The results are saved in MySQL
+   
+   The review, issue details, severity and recommendation are stored.
+6. React displays the results
+   
+   The developer can see the PR status, findings, recommendations, quality score and analytics.
+
+Example: If a Java file contains an empty catch block, JavaParser detects it. Your application records its file name, line number and severity. The AI then explains why ignoring an exception is a problem and suggests a better way to handle it.
+2. The five modules in detail
+Module 1 — Dashboard
+
+The dashboard is the first page users see.
+
+It should display:
+- Total Pull Requests analysed.
+- Total coding issues detected.
+- Average code quality score.
+- Number of high-, medium- and low-severity findings.
+- A chart showing issue distribution.
+- Recent code reviews and their status.
+Example dashboard values:
+Dashboard item	Example
+PRs analysed	15
+Issues detected	42
+Average quality score	82/100
+High-severity issues	5
+Medium-severity issues	21
+Low-severity issues	16
+
+These are sample values, not actual project data.
+Module 2 — GitHub Pull Request Analysis
+
+This module connects your system to GitHub.
+
+It should:
+- Accept or identify a GitHub repository.
+- Retrieve its Pull Requests.
+- Show PR number, title and status.
+- Retrieve the files changed in a selected PR.
+- Send the changed Java files to the code analyzer.
+- Save the review result.
+Example:
+
+A developer opens PR number 12 in a repository. Your application retrieves its changed .java files and sends them for analysis.
+
+For the initial version, you can start with a button that lets the user enter a repository and PR number. Automatic GitHub webhook triggering can be left out unless you have time.
+Module 3 — Code Issue Detection
+
+This is the main technical part of your project.
+
+Use JavaParser to inspect Java source code and identify selected code-quality problems.
+Issue	What your system checks
+Empty catch block	An exception is caught but nothing is done with it
+Long method	A method contains too many lines or statements
+Poor naming	A variable or method name does not follow the selected naming convention
+Unnecessary code patterns	Selected patterns that may make code harder to maintain
+
+For every detected issue, store:
+- Issue type.
+- Description.
+- File name.
+- Line number.
+- Severity: High, Medium or Low.
+- Related code review.
+The original abstract specifically mentions empty catch blocks, poor naming conventions and unnecessarily lengthy methods. Other checks should be added only if they fit your time and implementation ability. Generate Abstract.txt
+
+Module 4 — AI Explanations and Recommendations
+
+This module makes your project more than a normal static code checker.
+
+For every detected issue, the AI should:
+- Explain what the issue means.
+- Explain why it is a problem.
+- Suggest how to improve the code.
+- Provide a short example of a better approach where useful.
+Example result:
+Field	Result
+Issue	Empty catch block
+Severity	Medium
+Explanation	The exception is caught but ignored, making errors difficult to diagnose.
+Recommendation	Handle the exception appropriately or log useful information.
+
+AI technology: Use Ollama to run a compatible local AI model if your laptop can handle it. That avoids per-request API charges. An external AI API is an alternative, but may cost money. You do not need to train an AI model yourself. Project review rating.txt
+
+Module 5 — Code Quality Scores and Analytics
+
+This module helps users understand the overall quality of their code.
+
+It should display:
+- A quality score for each completed review.
+- The total number of detected issues.
+- A breakdown by severity.
+- The most frequently detected issue types.
+- A chart comparing code quality across reviews.
+For a simple first version, use a transparent scoring formula, for example:
+\[
+\text{Score}=\max(0,\ 100-(10H+5M+2L))
+\]
+
+Where:
+- \(H\) = high-severity issues.
+- \(M\) = medium-severity issues.
+- \(L\) = low-severity issues.
+This is a proposed scoring formula for your implementation, not a formula specified in the original abstract. You can adjust the weights after testing.
+
+3. Technology stack
+These are the technologies from the original project plan. Your current setup already has several of them working.
+Technology	What it does	Cost
+Java 25	Main programming language	Free
+Spring Boot	Backend and REST APIs	Free
+React.js	Frontend pages	Free
+MySQL Community	Stores reviews and findings	Free
+JavaParser	Analyses Java source code	Free
+GitHub	Repository and PR integration	Free tier
+Git	Version control	Free
+Maven	Java dependency management	Free
+Node.js	Runs the React development server	Free
+Postman	Tests backend APIs	Free tier
+Recharts	Displays dashboard charts	Free
+Ollama	Runs local AI models	Free software
+OpenAI API	Alternative AI explanations	Usage-based charges
+
+Important for your actual laptop: The original document mentioned JDK 21, but your existing project is already running successfully on Java 25. Keep Java 25. Do not downgrade or regenerate your backend.
+4. Database design — original scope
+Keep the database simple. The original application needs to store code reviews and the issues discovered in each review.
+Table 1: code_reviews
+
+Stores each analysed Pull Request.
+Column	Purpose
+id	Unique review ID
+repository_name	GitHub repository name
+pull_request_number	PR number
+status	Review status
+quality_score	Calculated quality score
+created_at	Review date and time
+
+
+Table 2: code_findings
+
+Stores each issue detected during a review.
+Column	Purpose
+id	Unique finding ID
+issue_type	Type of coding issue
+description	Details of the issue
+file_name	Java file containing the issue
+line_number	Line where it was detected
+severity	High, Medium or Low
+ai_recommendation	AI explanation or suggested improvement
+code_review_id	Links finding to its review
+
+
+Relationship
+code_reviews
+
+One review
+
+code_findings
+
+Can contain multiple findings
+
+One-to-many relationship: one code review can have many findings.
+
+No extra tables are needed for the original scope right now. Your existing CodeReview and CodeFinding entities already match this basic design. Your database already has the code_reviews and code_findings tables, so we will build on them rather than replace them.
+5. Backend API endpoints
+Your Spring Boot backend will expose REST APIs. The React frontend will call these APIs to send data and receive results.
+
+The table below separates endpoints you have already implemented from the ones still planned.
+A. Code review APIs
+Method	Endpoint	Purpose	Status
+POST	/api/reviews	Create a review	Implemented
+GET	/api/reviews	Get all reviews	Implemented
+GET	/api/reviews/{id}	Get one review	Implemented
+DELETE	/api/reviews/{id}	Delete a review	Implemented
+
+B. Code finding APIs
+Method	Endpoint	Purpose	Status
+POST	/api/findings	Save a finding	Implemented
+GET	/api/findings	Get all findings	Implemented
+GET	/api/findings/review/{reviewId}	Get findings for one review	Implemented
+DELETE	/api/findings/{id}	Delete a finding	Implemented
+
+C. Code analyzer API
+Method	Endpoint	Purpose	Status
+GET	/api/analyzer/test/{reviewId}	Test Java analysis and save findings	Implemented
+POST	/api/analyzer/analyze	Analyse submitted Java code or files	Planned
+
+The existing analyzer test endpoint is a development/testing endpoint. Later, we can create the proper analysis endpoint for the frontend to use.
+D. GitHub integration APIs
+These are proposed endpoints for the original GitHub PR feature.
+Method	Endpoint	Purpose
+GET	/api/github/repositories	Retrieve accessible repositories
+GET	/api/github/pulls/{owner}/{repo}	Retrieve Pull Requests
+GET	/api/github/pulls/{owner}/{repo}/{prNumber}/files	Retrieve changed files
+POST	/api/github/analyze	Start analysis for a selected PR
+
+These are your own Spring Boot endpoint designs. They will communicate with GitHub's API; they are not GitHub's own endpoint URLs.
+E. Dashboard and analytics APIs
+Method	Endpoint	Purpose
+GET	/api/dashboard/summary	Get total reviews, findings and average score
+GET	/api/analytics/issues	Get issue counts by type and severity
+GET	/api/analytics/quality	Get quality score information across reviews
+
+F. AI recommendation API
+Method	Endpoint	Purpose
+POST	/api/ai/recommendations	Generate an explanation and recommendation for a finding
+
+You do not need to build all these endpoints at once. We will implement them when their corresponding module is ready.
+
+6. Backend folder structure
+Your existing Spring Boot project should grow into a structure like this:
+backend/
+│
+├── src/main/java/com/codelens/backend/
+│   │
+│   ├── controller/
+│   │   ├── HealthController.java
+│   │   ├── CodeReviewController.java
+│   │   ├── CodeFindingController.java
+│   │   ├── AnalyzerController.java
+│   │   ├── GitHubController.java
+│   │   ├── DashboardController.java
+│   │   └── AIController.java
+│   │
+│   ├── entity/
+│   │   ├── CodeReview.java
+│   │   └── CodeFinding.java
+│   │
+│   ├── repository/
+│   │   ├── CodeReviewRepository.java
+│   │   └── CodeFindingRepository.java
+│   │
+│   ├── service/
+│   │   ├── CodeReviewService.java
+│   │   ├── CodeFindingService.java
+│   │   ├── JavaCodeAnalyzer.java
+│   │   ├── GitHubService.java
+│   │   ├── AIService.java
+│   │   └── AnalyticsService.java
+│   │
+│   └── BackendApplication.java
+│
+├── src/main/resources/
+│   └── application.properties
+│
+└── test-samples/
+    └── Sample.java
+
+
+This is the target organisation, not a request to create all these files immediately. Your existing files stay where they are. We will add only what is needed as we progress.
+7. Frontend plan
+Use React.js for the website.
+
+Your frontend folder can eventually look like this:
+frontend/
+│
+├── src/
+│   ├── components/
+│   │   ├── Navbar.jsx
+│   │   ├── Sidebar.jsx
+│   │   ├── SummaryCard.jsx
+│   │   └── IssueTable.jsx
+│   │
+│   ├── pages/
+│   │   ├── Dashboard.jsx
+│   │   ├── PullRequests.jsx
+│   │   ├── CodeFindings.jsx
+│   │   ├── AIRecommendations.jsx
+│   │   └── Analytics.jsx
+│   │
+│   ├── services/
+│   │   └── api.js
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+└── package.json
+
+
+What each page will do:
+Page	Main functionality
+Dashboard	Summary cards, recent reviews and charts
+Pull Requests	Repository selection, PR list and analysis action
+Code Findings	Issue table, file, line and severity
+AI Recommendations	Explanation and suggested improvement
+Analytics	Quality scores, issue distribution and trends
+
+Use Recharts for the charts. Keep the design clean and consistent; you do not need a complicated animation-heavy interface.
+
+8. Three-month implementation roadmap
+This is the week-by-week plan for the original project. It is organised around the five modules and the technologies in your original abstract. The weekly task breakdown is an implementation roadmap, not a schedule copied word-for-word from the abstract.
+Month 1 — Backend foundation
+Your current stage
+Week 1 — Project setup
+- Install and verify Java, Maven, Node.js, MySQL and VS Code.
+- Create the Spring Boot backend.
+- Create the React frontend.
+- Create the MySQL database.
+- Test the backend health endpoint.
+Your backend and database setup are already completed.
+
+Week 2 — Database and REST APIs
+- Create the CodeReview entity.
+- Create the CodeFinding entity.
+- Create repositories and services.
+- Create review and finding controllers.
+- Test POST, GET and DELETE APIs using Postman.
+Completed: both entities, repositories, services and controllers. Basic API tests passed.
+
+Week 3 — Java code analysis
+- Add JavaParser.
+- Read Java source files.
+- Detect empty catch blocks.
+- Detect other selected code-quality issues.
+- Capture file names and line numbers.
+- Save detected findings in MySQL.
+Started: JavaParser detects and saves empty catch block findings successfully.
+
+Week 4 — Improve code analysis
+- Add long-method detection.
+- Add selected naming-convention checks.
+- Assign issue severity.
+- Test with several Java sample files.
+- Verify saved findings in MySQL.
+Goal: a reliable basic Java code analyzer.
+
+Month 2 — GitHub and AI
+Week 5 — GitHub integration
+- Connect the backend to GitHub's API.
+- Retrieve accessible repositories.
+- Retrieve Pull Requests.
+- Display PR details.
+- Handle GitHub API errors.
+Week 6 — Pull Request file analysis
+- Retrieve files changed in a PR.
+- Identify Java files.
+- Pass those files to JavaParser.
+- Save findings against the correct review.
+- Display the PR analysis status.
+Week 7 — AI integration
+- Set up Ollama if your laptop supports it.
+- Connect Spring Boot to the local AI model.
+- Send detected issue details to the AI.
+- Receive explanations and recommendations.
+- Save the AI response in ai_recommendation.
+Week 8 — AI recommendation page
+- Display the detected issue.
+- Show its severity and location.
+- Show the AI explanation.
+- Show the recommended improvement.
+- Test the complete analysis-to-recommendation flow.
+
+Month 3 — Frontend and completion
+Week 9 — React frontend
+- Create the React application.
+- Build navigation and shared components.
+- Connect React to Spring Boot.
+- Build the Dashboard page.
+- Display real review data.
+Week 10 — Remaining pages
+- Build Pull Requests page.
+- Build Code Findings page.
+- Build AI Recommendations page.
+- Build Analytics page.
+- Connect all pages to backend APIs.
+Week 11 — Scores and analytics
+- Implement the quality score calculation.
+- Calculate average quality score.
+- Display issue counts by severity.
+- Display issue distribution charts.
+- Display quality information across reviews.
+Week 12 — Testing and final delivery
+- Test the complete application.
+- Fix errors and UI issues.
+- Test with multiple Java files and PRs.
+- Check database records.
+- Prepare screenshots and project documentation.
+- Push the final project to your personal GitHub repository.
+- Prepare your project demonstration.
+
+9. How you will test the completed project
+Testing should prove that the application works from beginning to end.
+Test	Expected result
+Create a code review	Review saved in MySQL
+Submit Java code with an empty catch block	Issue detected
+Submit Java code with no selected issues	No false finding for those checks
+Analyse a GitHub PR	Changed Java files retrieved
+Detect a code issue	File, line and severity displayed
+Request AI explanation	Explanation and recommendation returned
+Open Dashboard	Real summary data displayed
+Open Analytics	Issue and quality charts displayed
+Restart the application	Previously saved data remains available
+
+10. What you will submit for your BCA project
+Your final submission should include:
+1. Working application — Spring Boot backend and React frontend.
+2. Database — MySQL database with review and finding records.
+3. GitHub integration — Pull Request retrieval and Java-file analysis.
+4. Code analyzer — JavaParser-based issue detection.
+5. AI feature — Explanations and recommendations.
+6. Dashboard and analytics — Review summaries, findings and quality scores.
+7. Project report — Abstract, introduction, problem statement, objectives, methodology, system design, implementation, testing, conclusion and future scope.
+8. Demonstration — A complete example showing a GitHub PR being analysed and the results appearing in your application.

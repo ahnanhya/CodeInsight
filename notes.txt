@@ -1,0 +1,73 @@
+What each Dependency in the springboot backend work for?
+Dependency	  Simple explanation
+Spring Web	  Creates backend APIs
+Spring Data      JPA Connects Java to database tables
+MySQL Driver     Allows Java to communicate with MySQL
+Validation	  Checks whether submitted information is valid
+DevTools	       Helps during development
+
+--
+
+What does this configuration do?
+Setting	        Purpose
+localhost:3306	   Connects to MySQL on your computer
+codelens_db	   Selects our project database
+root	             Uses your MySQL root account
+DB_PASSWORD	   Reads your password securely
+ddl-auto=update   Allows Hibernate to update database tables
+8080	             Runs our backend server
+
+--
+
+CodeReview stores information about a Pull Request.
+CodeFinding will store the individual problems found inside that Pull Request.
+
+--
+
+Controller layer
+(Receives API requests)
+     |
+     v
+Service layer
+(Handles application logic)
+     |
+     v
+Repository layer
+(Communicates with MySQL)
+     |
+     v
+MySQL database
+(Stores reviews and findings)
+
+--
+
+With JavaParser, CodeLens will start reading Java source files and identifying issues automatically.
+
+--
+
+what each analysis tool does !
+Tool	                    What it checks
+JavaParser	          Java source structure and custom rules
+Checkstyle	          Coding standards
+PMD	                    Code-quality problems
+SpotBugs	               Potential bugs
+JaCoCo	               Test coverage
+OWASP Dependency-Check	Vulnerable dependencies
+Ollama	               local AI explanations
+
+--
+
+java issues added
+
+Empty catch block
+Long method
+Poor variable naming
+Poor method naming
+Empty method
+Magic number
+Too many parameters
+Duplicate code
+Unused variable
+Deep nesting
+
+--
