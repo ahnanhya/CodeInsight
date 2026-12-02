@@ -71,3 +71,28 @@ Unused variable
 Deep nesting
 
 --
+
+Spring Boot configuration
+- Added the GitHub token configuration to application.properties:
+  github.token=${GITHUB_TOKEN}
+- Created GitHubService.java.
+- Created GitHubController.java.
+- Configured the backend to communicate with GitHub's REST API.
+
+--
+
+API endpoints created
+HTTP method	Endpoint	Purpose
+GET	/api/github/pulls	Retrieve GitHub Pull Requests
+GET	/api/github/pulls/{number}/files	Retrieve files changed in a Pull Request
+
+--
+
+Connection testing
+- Started the Spring Boot backend successfully.
+- Tested GET http://localhost:8080/api/github/pulls using Postman.
+- Received 200 OK.
+- Received an empty JSON response: [].
+ GitHub authentication and Pull Request retrieval are working.
+
+--
