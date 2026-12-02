@@ -1,0 +1,111 @@
+
+package com.codelens.backend.controller;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.codelens.backend.entity.CodeFinding;
+import com.codelens.backend.entity.CodeReview;
+import com.codelens.backend.service.CodeFindingService;
+import com.codelens.backend.service.CodeReviewService;
+import com.codelens.backend.service.GitHubService;
+import com.codelens.backend.service.JavaCodeAnalyzer;
+
+@RestController
+@RequestMapping("/api/github")
+@CrossOrigin(origins = "http://localhost:5173")
+public class GitHubCodeAnalysisController {
+
+    private final GitHubService gitHubService;
+    private final JavaCodeAnalyzer javaCodeAnalyzer;
+    private final CodeReviewService codeReviewService;
+    private final CodeFindingService codeFindingService;
+
+    public GitHubCodeAnalysisController(
+            GitHubService gitHubService,
+            JavaCodeAnalyzer javaCodeAnalyzer,
+            CodeReviewService codeReviewService,
+            CodeFindingService codeFindingService) {
+
+        this.gitHubService = gitHubService;
+        this.javaCodeAnalyzer = javaCodeAnalyzer;
+        this.codeReviewService = codeReviewService;
+        this.codeFindingService = codeFindingService;
+    }
+
+    @PostMapping("/analyze/{reviewId}/{pullRequestNumber}")
+    public List<CodeFinding> analyzePullRequest(
+            @PathVariable Long reviewId,
+            @PathVariable int pullRequestNumber) throws IOException {
+
+        CodeReview review =
+                codeReviewService.getReviewById(reviewId);
+
+        List<Map<String, Object>> files =
+                gitHubService.getPullRequestFiles(pullRequestNumber);
+
+        List<CodeFinding> savedFindings = new ArrayList<>();
+
+        review.setStatus("IN_PROGRESS");
+        codeReviewService.saveReview(review);
+
+        for (Map<String, Object> file : files) {
+
+            String fileName = (String) file.get("filename");
+            String status = (String) file.get("status");
+            String rawUrl = (String) file.get("contents_url");
+
+            if (fileName == null || !fileName.endsWith(".java")) {
+                continue;
+            }
+
+            if ("removed".equals(status) || rawUrl == null) {
+                continue;
+            }
+
+            String sourceCode =
+                    gitHubService.getFileContent(rawUrl);
+
+            Path tempFile =
+                    Files.createTempFile("codelens-", ".java");
+
+            try {
+                Files.writeString(tempFile, sourceCode);
+
+                List<CodeFinding> findings =
+                        javaCodeAnalyzer.analyzeFile(tempFile.toFile());
+
+                for (CodeFinding finding : findings) {
+
+                    finding.setFileName(fileName);
+                    finding.setCodeReview(review);
+
+                    CodeFinding savedFinding =
+                            codeFindingService.saveFinding(finding);
+
+                    if (savedFinding != null) {
+                        savedFindings.add(savedFinding);
+                    }
+                }
+
+            } finally {
+                Files.deleteIfExists(tempFile);
+            }
+        }
+
+        review.setStatus("COMPLETED");
+        codeReviewService.saveReview(review);
+
+        return savedFindings;
+    }
+}

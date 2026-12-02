@@ -4,14 +4,14 @@
 
 package com.codelens.backend.service;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
-
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 @Service
 public class GitHubService {
@@ -50,4 +50,25 @@ public class GitHubService {
                 .body(new org.springframework.core.ParameterizedTypeReference<
                         List<Map<String, Object>>>() {});
     }
+    
+    public String getFileContent(String contentsUrl) {
+
+        Map<String, Object> response = restClient.get()
+                .uri(URI.create(contentsUrl))
+                .retrieve()
+                .body(new org.springframework.core.ParameterizedTypeReference<
+                        Map<String, Object>>() {});
+
+        if (response == null || response.get("content") == null) {
+                throw new IllegalStateException("GitHub file content was not returned.");
+        }
+
+        String encodedContent = (String) response.get("content");
+
+        byte[] decodedBytes = java.util.Base64.getMimeDecoder()
+                .decode(encodedContent);
+
+        return new String(decodedBytes, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
 }
