@@ -22,4 +22,7 @@ public interface CodeFindingRepository extends JpaRepository<CodeFinding, Long> 
             Integer lineNumber,
             String description
     );
+    long countByIssueType(String issueType);
+
+    long countBySeverity(String severity);
 }
