@@ -103,7 +103,27 @@ public class GitHubCodeAnalysisController {
             }
         }
 
+        int deduction = 0;
+
+        List<CodeFinding> allFindings =
+            codeFindingService.getFindingsByReviewId(reviewId);
+
+        for (CodeFinding finding : allFindings) {
+
+            if ("LOW".equalsIgnoreCase(finding.getSeverity())) {
+                deduction += 2;
+            } else if ("MEDIUM".equalsIgnoreCase(finding.getSeverity())) {
+                deduction += 5;
+            } else if ("HIGH".equalsIgnoreCase(finding.getSeverity())) {
+                deduction += 10;
+            }
+        }
+
+        double qualityScore = Math.max(0, 100 - deduction);
+
+        review.setQualityScore(qualityScore);
         review.setStatus("COMPLETED");
+
         codeReviewService.saveReview(review);
 
         return savedFindings;
