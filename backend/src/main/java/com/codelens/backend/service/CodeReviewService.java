@@ -1,14 +1,11 @@
-// Your service can now:
-//- Save a code review.
-//- Retrieve all code reviews.
-//- Find a particular review by ID.
-//- Delete a review.
 
 package com.codelens.backend.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.codelens.backend.entity.CodeReview;
 import com.codelens.backend.repository.CodeReviewRepository;
@@ -32,7 +29,8 @@ public class CodeReviewService {
 
     public CodeReview getReviewById(Long id) {
         return codeReviewRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Code review not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Code review not found"));
     }
 
     public void deleteReview(Long id) {

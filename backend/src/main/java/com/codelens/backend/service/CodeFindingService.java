@@ -52,6 +52,13 @@ public class CodeFindingService {
     }
 
     public void deleteFinding(Long id) {
+
+        if (!codeFindingRepository.existsById(id)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.NOT_FOUND,
+                "Code finding not found"
+            );
+        }
         codeFindingRepository.deleteById(id);
     }
 }
