@@ -1,3 +1,8 @@
+// Your 10 detection rules remain untouched 
+// Ollama generates AI recommendations for detected issues.
+// The existing recommendation remains as a fallback if AI is unavailable.
+// Findings continue to be saved in MySQL.
+// Your quality-score calculation remains unchanged.
 
 package com.codelens.backend.controller;
 
@@ -20,6 +25,7 @@ import com.codelens.backend.service.CodeFindingService;
 import com.codelens.backend.service.CodeReviewService;
 import com.codelens.backend.service.GitHubService;
 import com.codelens.backend.service.JavaCodeAnalyzer;
+import com.codelens.backend.service.OllamaAIService;
 
 @RestController
 @RequestMapping("/api/github")
@@ -30,17 +36,20 @@ public class GitHubCodeAnalysisController {
     private final JavaCodeAnalyzer javaCodeAnalyzer;
     private final CodeReviewService codeReviewService;
     private final CodeFindingService codeFindingService;
+    private final OllamaAIService ollamaAIService;
 
     public GitHubCodeAnalysisController(
             GitHubService gitHubService,
             JavaCodeAnalyzer javaCodeAnalyzer,
             CodeReviewService codeReviewService,
-            CodeFindingService codeFindingService) {
+            CodeFindingService codeFindingService,
+            OllamaAIService ollamaAIService) {
 
         this.gitHubService = gitHubService;
         this.javaCodeAnalyzer = javaCodeAnalyzer;
         this.codeReviewService = codeReviewService;
         this.codeFindingService = codeFindingService;
+        this.ollamaAIService = ollamaAIService;
     }
 
     @PostMapping("/analyze/{reviewId}/{pullRequestNumber}")
@@ -90,6 +99,24 @@ public class GitHubCodeAnalysisController {
                     finding.setFileName(fileName);
                     finding.setCodeReview(review);
 
+                    // Generate an AI recommendation using Ollama
+                    try {
+                        String aiResponse =
+                                ollamaAIService.generateRecommendation(
+                                        finding.getIssueType(),
+                                        finding.getDescription(),
+                                        finding.getSeverity()
+                                );
+
+                        finding.setAiRecommendation(aiResponse);
+
+                    } catch (Exception e) {
+                        System.err.println(
+                                "Ollama AI unavailable. Using fallback recommendation: "
+                                        + e.getMessage()
+                        );
+                    }
+
                     CodeFinding savedFinding =
                             codeFindingService.saveFinding(finding);
 
@@ -106,7 +133,7 @@ public class GitHubCodeAnalysisController {
         int deduction = 0;
 
         List<CodeFinding> allFindings =
-            codeFindingService.getFindingsByReviewId(reviewId);
+                codeFindingService.getFindingsByReviewId(reviewId);
 
         for (CodeFinding finding : allFindings) {
 
