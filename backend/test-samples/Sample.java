@@ -5,102 +5,103 @@ public class Sample {
 
         // 1. Empty catch block
         try {
-            int result = 10 / 0;
+            int result = 100 / 0;
         } catch (Exception e) {
 
         }
 
         // 2. Poor variable naming
-        int x = 10;
-        String tmp = "Hello";
-        int data = 25;
+        int a = 15;
+        String temp = "CodeLens";
+        int val = 35;
 
         // 3. Unused local variable
-        int unusedValue = 100;
+        int unusedCount = 200;
 
         // 4. Magic number
-        int studentAge = 25;
-        double percentage = 85.5;
+        int employeeAge = 30;
+        double marks = 92.5;
 
         // 5. Call methods for testing
-        longMethod();
-        BadMethod();
-        duplicateOne();
-        duplicateTwo();
+        veryLongMethod();
+        bad_method_name();
+        duplicateFirst();
+        duplicateSecond();
 
         // 6. Too many parameters
-        calculateDetails(1, 2, 3, 4, 5, 6);
+        calculateResult(10, 20, 30, 40, 50, 60);
 
         // 7. Deep nesting
-        checkConditions();
+        verifyConditions();
     }
 
     // 8. Long method
-    public static void longMethod() {
-        System.out.println("Line 1");
-        System.out.println("Line 2");
-        System.out.println("Line 3");
-        System.out.println("Line 4");
-        System.out.println("Line 5");
-        System.out.println("Line 6");
-        System.out.println("Line 7");
-        System.out.println("Line 8");
-        System.out.println("Line 9");
-        System.out.println("Line 10");
-        System.out.println("Line 11");
-        System.out.println("Line 12");
-        System.out.println("Line 13");
-        System.out.println("Line 14");
-        System.out.println("Line 15");
-        System.out.println("Line 16");
-        System.out.println("Line 17");
-        System.out.println("Line 18");
-        System.out.println("Line 19");
-        System.out.println("Line 20");
-        System.out.println("Line 21");
-        System.out.println("Line 22");
-        System.out.println("Line 23");
-        System.out.println("Line 24");
-        System.out.println("Line 25");
-        System.out.println("Line 26");
-        System.out.println("Line 27");
-        System.out.println("Line 28");
-        System.out.println("Line 29");
-        System.out.println("Line 30");
-        System.out.println("Line 31");
+    public static void veryLongMethod() {
+        System.out.println("Test statement 1");
+        System.out.println("Test statement 2");
+        System.out.println("Test statement 3");
+        System.out.println("Test statement 4");
+        System.out.println("Test statement 5");
+        System.out.println("Test statement 6");
+        System.out.println("Test statement 7");
+        System.out.println("Test statement 8");
+        System.out.println("Test statement 9");
+        System.out.println("Test statement 10");
+        System.out.println("Test statement 11");
+        System.out.println("Test statement 12");
+        System.out.println("Test statement 13");
+        System.out.println("Test statement 14");
+        System.out.println("Test statement 15");
+        System.out.println("Test statement 16");
+        System.out.println("Test statement 17");
+        System.out.println("Test statement 18");
+        System.out.println("Test statement 19");
+        System.out.println("Test statement 20");
+        System.out.println("Test statement 21");
+        System.out.println("Test statement 22");
+        System.out.println("Test statement 23");
+        System.out.println("Test statement 24");
+        System.out.println("Test statement 25");
+        System.out.println("Test statement 26");
+        System.out.println("Test statement 27");
+        System.out.println("Test statement 28");
+        System.out.println("Test statement 29");
+        System.out.println("Test statement 30");
+        System.out.println("Test statement 31");
     }
 
     // 9. Poor method naming
-    public static void BadMethod() {
-        System.out.println("Testing method naming");
+    public static void bad_method_name() {
+        System.out.println("Testing poor method naming");
     }
 
     // 10. Duplicate code
-    public static void duplicateOne() {
-        System.out.println("First statement");
-        System.out.println("Second statement");
-        System.out.println("Third statement");
+    public static void duplicateFirst() {
+        System.out.println("Alpha statement");
+        System.out.println("Beta statement");
+        System.out.println("Gamma statement");
     }
 
-    public static void duplicateTwo() {
-        System.out.println("First statement");
-        System.out.println("Second statement");
-        System.out.println("Third statement");
+    public static void duplicateSecond() {
+        System.out.println("Alpha statement");
+        System.out.println("Beta statement");
+        System.out.println("Gamma statement");
     }
 
     // Too many parameters
-    public static void calculateDetails(
-            int a, int b, int c, int d, int e, int f) {
-        System.out.println("Calculating details");
+    public static void calculateResult(
+            int first, int second, int third,
+            int fourth, int fifth, int sixth) {
+        System.out.println("Calculating result");
     }
 
     // Deep nesting
-    public static void checkConditions() {
+    public static void verifyConditions() {
         if (true) {
             if (true) {
                 if (true) {
                     if (true) {
-                        System.out.println("Deep nesting detected");
+                        System.out.println("Nested condition detected");
                     }
                 }
             }
