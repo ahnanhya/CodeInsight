@@ -1,8 +1,3 @@
-// Your 10 detection rules remain untouched 
-// Ollama generates AI recommendations for detected issues.
-// The existing recommendation remains as a fallback if AI is unavailable.
-// Findings continue to be saved in MySQL.
-// Your quality-score calculation remains unchanged.
 
 package com.codelens.backend.controller;
 
@@ -10,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -65,6 +61,9 @@ public class GitHubCodeAnalysisController {
 
         List<CodeFinding> savedFindings = new ArrayList<>();
 
+        // Cache one AI recommendation per issue type.
+        Map<String, String> recommendationCache = new HashMap<>();
+
         review.setStatus("IN_PROGRESS");
         codeReviewService.saveReview(review);
 
@@ -99,24 +98,54 @@ public class GitHubCodeAnalysisController {
                     finding.setFileName(fileName);
                     finding.setCodeReview(review);
 
-                    // Generate an AI recommendation using Ollama
-                    try {
-                        String aiResponse =
-                                ollamaAIService.generateRecommendation(
-                                        finding.getIssueType(),
-                                        finding.getDescription(),
-                                        finding.getSeverity()
-                                );
-
-                        finding.setAiRecommendation(aiResponse);
-
-                    } catch (Exception e) {
-                        System.err.println(
-                                "Ollama AI unavailable. Using fallback recommendation: "
-                                        + e.getMessage()
-                        );
+                    // Check duplicates before calling Ollama.
+                    if (codeFindingService.findingExists(finding)) {
+                        continue;
                     }
 
+                    String issueType = finding.getIssueType();
+
+                    // Reuse a cached recommendation when available.
+                    if (recommendationCache.containsKey(issueType)) {
+
+                        finding.setAiRecommendation(
+                                recommendationCache.get(issueType)
+                        );
+
+                    } else {
+
+                        // Generate one recommendation for this issue type.
+                        try {
+                            String aiResponse =
+                                    ollamaAIService.generateRecommendation(
+                                            finding.getIssueType(),
+                                            finding.getDescription(),
+                                            finding.getSeverity()
+                                    );
+
+                            finding.setAiRecommendation(aiResponse);
+
+                            recommendationCache.put(
+                                    issueType,
+                                    aiResponse
+                            );
+
+                        } catch (Exception e) {
+
+                            System.err.println(
+                                    "Ollama AI unavailable. Using fallback recommendation: "
+                                            + e.getMessage()
+                            );
+
+                            // Preserve and cache the existing fallback.
+                            recommendationCache.put(
+                                    issueType,
+                                    finding.getAiRecommendation()
+                            );
+                        }
+                    }
+
+                    // Save the finding in MySQL.
                     CodeFinding savedFinding =
                             codeFindingService.saveFinding(finding);
 
@@ -130,6 +159,7 @@ public class GitHubCodeAnalysisController {
             }
         }
 
+        // Existing quality-score calculation remains unchanged.
         int deduction = 0;
 
         List<CodeFinding> allFindings =

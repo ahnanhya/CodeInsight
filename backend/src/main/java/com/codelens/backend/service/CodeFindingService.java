@@ -18,9 +18,25 @@ public class CodeFindingService {
 
     private final CodeFindingRepository codeFindingRepository;
 
+    public boolean findingExists(CodeFinding codeFinding) {
+
+    Long reviewId = codeFinding.getCodeReview().getId();
+
+    return codeFindingRepository
+            .existsByCodeReview_IdAndIssueTypeAndFileNameAndLineNumberAndDescription(
+                    reviewId,
+                    codeFinding.getIssueType(),
+                    codeFinding.getFileName(),
+                    codeFinding.getLineNumber(),
+                    codeFinding.getDescription()
+            );
+    }
+
+
     public CodeFindingService(CodeFindingRepository codeFindingRepository) {
         this.codeFindingRepository = codeFindingRepository;
     }
+
 
     public CodeFinding saveFinding(CodeFinding codeFinding) {
 
