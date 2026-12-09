@@ -8,6 +8,8 @@ import {
   ChartNoAxesCombined,
   Code2,
   ShieldCheck,
+  PanelLeftClose,
+  PanelLeftOpen
 } from "lucide-react";
 
 const menuItems = [
@@ -18,20 +20,38 @@ const menuItems = [
   { name: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },
 ];
 
-function Sidebar() {
+function Sidebar({ collapsed, onToggle }) {
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
       <div className="brand">
         <div className="brand-icon">
           <Code2 size={25} />
         </div>
-        <div>
-          <h2>CodeLens</h2>
-          <span>AI Code Intelligence</span>
-        </div>
+
+        {!collapsed && (
+          <div>
+            <h2>CodeLens</h2>
+            <span>AI Code Intelligence</span>
+          </div>
+        )}
       </div>
 
-      <div className="sidebar-section-label">WORKSPACE</div>
+      <button
+        className="sidebar-toggle"
+        onClick={onToggle}
+        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      >
+        {collapsed
+          ? <PanelLeftOpen size={19} />
+          : <PanelLeftClose size={19} />
+        }
+        {!collapsed && <span>Collapse menu</span>}
+      </button>
+
+      {!collapsed && (
+        <div className="sidebar-section-label">WORKSPACE</div>
+      )}
 
       <nav className="sidebar-nav">
         {menuItems.map((item) => {
@@ -42,12 +62,13 @@ function Sidebar() {
               key={item.path}
               to={item.path}
               end={item.path === "/"}
+              title={collapsed ? item.name : ""}
               className={({ isActive }) =>
                 `nav-link ${isActive ? "active" : ""}`
               }
             >
               <Icon size={19} />
-              <span>{item.name}</span>
+              {!collapsed && <span>{item.name}</span>}
             </NavLink>
           );
         })}
@@ -56,12 +77,15 @@ function Sidebar() {
       <div className="sidebar-bottom">
         <div className="sidebar-status">
           <ShieldCheck size={20} />
-          <div>
-            <strong>CodeLens AI</strong>
-            <span>Monitoring workspace</span>
-          </div>
+          {!collapsed && (
+            <div>
+              <strong>CodeLens AI</strong>
+              <span>Monitoring workspace</span>
+            </div>
+          )}
         </div>
-        <p>© 2026 CodeLens</p>
+
+        {!collapsed && <p>© 2026 CodeLens</p>}
       </div>
     </aside>
   );

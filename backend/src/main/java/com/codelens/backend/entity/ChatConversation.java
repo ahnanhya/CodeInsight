@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -29,6 +31,7 @@ public class ChatConversation {
 
     private LocalDateTime updatedAt;
 
+    @JsonIgnore
     @OneToMany(
             mappedBy = "conversation",
             cascade = CascadeType.ALL,

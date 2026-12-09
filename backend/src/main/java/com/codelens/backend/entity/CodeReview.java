@@ -1,6 +1,3 @@
-// This class represents one code review.
-// Later, when your system analyzes a GitHub Pull Request,
-// It can save its repository name, PR number, review status and quality score in MySQL.
 
 package com.codelens.backend.entity;
 
@@ -28,6 +25,8 @@ public class CodeReview {
     private String status;
 
     private Double qualityScore;
+
+    private Integer analyzedLinesOfCode;
 
     private LocalDateTime createdAt;
 
@@ -73,6 +72,14 @@ public class CodeReview {
 
     public void setQualityScore(Double qualityScore) {
         this.qualityScore = qualityScore;
+    }
+
+    public Integer getAnalyzedLinesOfCode() {
+        return analyzedLinesOfCode;
+    }
+
+    public void setAnalyzedLinesOfCode(Integer analyzedLinesOfCode) {
+        this.analyzedLinesOfCode = analyzedLinesOfCode;
     }
 
     public LocalDateTime getCreatedAt() {

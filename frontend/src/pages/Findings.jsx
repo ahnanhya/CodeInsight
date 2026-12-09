@@ -35,10 +35,10 @@ function Findings() {
       finding.issueType,
       finding.description,
       finding.fileName,
-      finding.aiRecommendation,
     ].join(" ").toLowerCase();
 
     const matchesSearch = text.includes(search.toLowerCase());
+
     const matchesSeverity =
       severity === "ALL" || finding.severity === severity;
 
@@ -51,11 +51,14 @@ function Findings() {
         <div>
           <p className="eyebrow">STATIC CODE ANALYSIS</p>
           <h2>Code Findings</h2>
-          <p className="muted">Explore issues identified in Java source code.</p>
+          <p className="muted">
+            Explore issues identified in Java source code.
+          </p>
         </div>
 
         <button className="secondary-button" onClick={loadFindings}>
-          <RefreshCw size={16} /> Refresh
+          <RefreshCw size={16} />
+          Refresh
         </button>
       </div>
 
@@ -69,7 +72,10 @@ function Findings() {
           />
         </div>
 
-        <select value={severity} onChange={(e) => setSeverity(e.target.value)}>
+        <select
+          value={severity}
+          onChange={(e) => setSeverity(e.target.value)}
+        >
           <option value="ALL">All severities</option>
           <option value="HIGH">High</option>
           <option value="MEDIUM">Medium</option>
@@ -81,7 +87,9 @@ function Findings() {
 
       <div className="findings-summary">
         <Bug size={19} />
-        <span><strong>{filteredFindings.length}</strong> findings displayed</span>
+        <span>
+          <strong>{filteredFindings.length}</strong> findings displayed
+        </span>
       </div>
 
       {loading ? (
@@ -94,10 +102,18 @@ function Findings() {
             <article className="finding-card" key={finding.id}>
               <div className="finding-top">
                 <div>
-                  <span className="issue-type">{finding.issueType}</span>
+                  <span className="issue-type">
+                    {finding.issueType}
+                  </span>
+
                   <h3>{finding.description}</h3>
                 </div>
-                <span className={`severity ${String(finding.severity || "LOW").toLowerCase()}`}>
+
+                <span
+                  className={`severity ${String(
+                    finding.severity || "LOW"
+                  ).toLowerCase()}`}
+                >
                   {finding.severity || "UNKNOWN"}
                 </span>
               </div>
@@ -107,13 +123,6 @@ function Findings() {
                 <span>Line: {finding.lineNumber ?? "—"}</span>
                 <span>Finding ID: {finding.id}</span>
               </div>
-
-              {finding.aiRecommendation && (
-                <div className="recommendation-preview">
-                  <strong>AI Recommendation</strong>
-                  <p>{finding.aiRecommendation}</p>
-                </div>
-              )}
             </article>
           ))}
         </div>

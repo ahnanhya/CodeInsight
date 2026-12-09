@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Sidebar from "./components/Sidebar";
@@ -12,14 +13,41 @@ import Recommendations from "./pages/Recommendations";
 import Analytics from "./pages/Analytics";
 
 import "./App.css";
+import "./theme.css";
 
 function AppLayout() {
-  return (
-    <div className="app-layout">
-      <Sidebar />
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("codelens-theme") || "light"
+  );
 
-      <main className="main-area">
-        <Topbar />
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("codelens-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((current) => current === "light" ? "dark" : "light");
+  };
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((current) => !current);
+  };
+
+  return (
+    <div className="app-layout" data-theme={theme}>
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        onToggle={toggleSidebar}
+      />
+
+      <main className={`main-area ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
+        <Topbar
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={toggleSidebar}
+        />
 
         <Routes>
           <Route path="/" element={<Dashboard />} />

@@ -28,6 +28,8 @@ import com.codelens.backend.service.OllamaAIService;
 @CrossOrigin(origins = "http://localhost:5173")
 public class GitHubCodeAnalysisController {
 
+    private static final double SCORE_PENALTY_FACTOR = 50.0;
+
     private final GitHubService gitHubService;
     private final JavaCodeAnalyzer javaCodeAnalyzer;
     private final CodeReviewService codeReviewService;
@@ -61,8 +63,9 @@ public class GitHubCodeAnalysisController {
 
         List<CodeFinding> savedFindings = new ArrayList<>();
 
-        // Cache one AI recommendation per issue type.
         Map<String, String> recommendationCache = new HashMap<>();
+
+        int analyzedLinesOfCode = 0;
 
         review.setStatus("IN_PROGRESS");
         codeReviewService.saveReview(review);
@@ -84,6 +87,11 @@ public class GitHubCodeAnalysisController {
             String sourceCode =
                     gitHubService.getFileContent(rawUrl);
 
+            // Count non-empty lines in analysed Java source.
+            analyzedLinesOfCode += (int) sourceCode.lines()
+                    .filter(line -> !line.isBlank())
+                    .count();
+
             Path tempFile =
                     Files.createTempFile("codelens-", ".java");
 
@@ -98,14 +106,14 @@ public class GitHubCodeAnalysisController {
                     finding.setFileName(fileName);
                     finding.setCodeReview(review);
 
-                    // Check duplicates before calling Ollama.
+                    // Prevent duplicate findings.
                     if (codeFindingService.findingExists(finding)) {
                         continue;
                     }
 
                     String issueType = finding.getIssueType();
 
-                    // Reuse a cached recommendation when available.
+                    // Reuse cached AI recommendations.
                     if (recommendationCache.containsKey(issueType)) {
 
                         finding.setAiRecommendation(
@@ -114,7 +122,6 @@ public class GitHubCodeAnalysisController {
 
                     } else {
 
-                        // Generate one recommendation for this issue type.
                         try {
                             String aiResponse =
                                     ollamaAIService.generateRecommendation(
@@ -137,7 +144,6 @@ public class GitHubCodeAnalysisController {
                                             + e.getMessage()
                             );
 
-                            // Preserve and cache the existing fallback.
                             recommendationCache.put(
                                     issueType,
                                     finding.getAiRecommendation()
@@ -145,7 +151,7 @@ public class GitHubCodeAnalysisController {
                         }
                     }
 
-                    // Save the finding in MySQL.
+                    // Save finding in MySQL.
                     CodeFinding savedFinding =
                             codeFindingService.saveFinding(finding);
 
@@ -159,24 +165,51 @@ public class GitHubCodeAnalysisController {
             }
         }
 
-        // Existing quality-score calculation remains unchanged.
-        int deduction = 0;
-
+        // Get all findings belonging to this review.
         List<CodeFinding> allFindings =
                 codeFindingService.getFindingsByReviewId(reviewId);
 
+        // Calculate severity-weighted issue points.
+        int weightedIssuePoints = 0;
+
         for (CodeFinding finding : allFindings) {
 
-            if ("LOW".equalsIgnoreCase(finding.getSeverity())) {
-                deduction += 2;
-            } else if ("MEDIUM".equalsIgnoreCase(finding.getSeverity())) {
-                deduction += 5;
-            } else if ("HIGH".equalsIgnoreCase(finding.getSeverity())) {
-                deduction += 10;
+            String severity = finding.getSeverity();
+
+            if ("HIGH".equalsIgnoreCase(severity)) {
+                weightedIssuePoints += 10;
+
+            } else if ("MEDIUM".equalsIgnoreCase(severity)) {
+                weightedIssuePoints += 4;
+
+            } else if ("LOW".equalsIgnoreCase(severity)) {
+                weightedIssuePoints += 1;
             }
         }
 
-        double qualityScore = Math.max(0, 100 - deduction);
+        // Save analysed code size.
+        review.setAnalyzedLinesOfCode(analyzedLinesOfCode);
+
+        double qualityScore;
+
+        if (analyzedLinesOfCode <= 0) {
+
+            qualityScore = 0.0;
+
+        } else {
+
+            // Calculate penalty according to code size.
+            double penalty =
+                    (weightedIssuePoints * SCORE_PENALTY_FACTOR)
+                            / analyzedLinesOfCode;
+
+            // Calculate quality score.
+            qualityScore = Math.max(0.0, 100.0 - penalty);
+
+            // Round to two decimal places.
+            qualityScore =
+                    Math.round(qualityScore * 100.0) / 100.0;
+        }
 
         review.setQualityScore(qualityScore);
         review.setStatus("COMPLETED");
