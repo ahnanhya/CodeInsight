@@ -576,68 +576,129 @@
 
 /* Quality analytics: dark theme fixes */
 
-html[data-theme="dark"] .quality-metric-card,
-body[data-theme="dark"] .quality-metric-card,
-html.dark .quality-metric-card,
-body.dark .quality-metric-card,
-.dark-theme .quality-metric-card {
-  background: #171923 !important;
-  border-color: #303747 !important;
-  color: #f1f5f9 !important;
+
+/* =========================================
+   QUALITY ANALYTICS - THEME FIX
+========================================= */
+
+/* Summary cards */
+.app-layout .quality-metric-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
 }
 
-html[data-theme="dark"] .quality-metric-card p,
-body[data-theme="dark"] .quality-metric-card p,
-html.dark .quality-metric-card p,
-body.dark .quality-metric-card p,
-.dark-theme .quality-metric-card p {
-  color: #f1f5f9 !important;
+.app-layout .quality-metric-card p {
+  color: var(--text-secondary);
 }
 
-html[data-theme="dark"] .quality-repository-select,
-body[data-theme="dark"] .quality-repository-select,
-html.dark .quality-repository-select,
-body.dark .quality-repository-select,
-.dark-theme .quality-repository-select {
-  background-color: #171923 !important;
-  color: #f1f5f9 !important;
-  border-color: #303747 !important;
+.app-layout .quality-metric-card p[style] {
+  color: var(--text-primary);
+}
+
+/* Repository dropdown */
+.app-layout .quality-repository-select {
+  background-color: var(--input-bg) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 8px;
+  padding: 9px 12px;
+  color-scheme: light;
+}
+
+.app-layout[data-theme="dark"] .quality-repository-select {
+  background-color: var(--input-bg) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
   color-scheme: dark;
 }
 
-html[data-theme="dark"] .quality-repository-select option,
-body[data-theme="dark"] .quality-repository-select option,
-html.dark .quality-repository-select option,
-body.dark .quality-repository-select option,
-.dark-theme .quality-repository-select option {
-  background: #171923;
-  color: #f1f5f9;
+.app-layout .quality-repository-select option {
+  background: var(--surface);
+  color: var(--text-primary);
 }
 
-/* Dark scrollbar */
-html[data-theme="dark"],
-body[data-theme="dark"],
-html.dark,
-body.dark,
-.dark-theme {
-  scrollbar-color: #555b70 #171923;
+/* SVG chart text */
+.app-layout .chart-card svg text {
+  fill: var(--text-secondary);
+}
+
+/* =========================================
+   SCROLLBAR - LIGHT THEME
+========================================= */
+
+.app-layout {
+  scrollbar-width: thin;
+  scrollbar-color: #c5c5d2 #f4f4f8;
+}
+
+.app-layout::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.app-layout::-webkit-scrollbar-track {
+  background: #f4f4f8;
+}
+
+.app-layout::-webkit-scrollbar-thumb {
+  background: #c5c5d2;
+  border-radius: 10px;
+}
+
+/* =========================================
+   SCROLLBAR - DARK THEME
+========================================= */
+
+.app-layout[data-theme="dark"] {
   color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #50576c #0b0d14;
 }
 
-html[data-theme="dark"]::-webkit-scrollbar,
-body[data-theme="dark"]::-webkit-scrollbar,
-html.dark::-webkit-scrollbar,
-body.dark::-webkit-scrollbar {
+.app-layout[data-theme="dark"]::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.app-layout[data-theme="dark"]::-webkit-scrollbar-track {
+  background: #0b0d14;
+}
+
+.app-layout[data-theme="dark"]::-webkit-scrollbar-thumb {
+  background: #50576c;
+  border-radius: 10px;
+}
+
+.app-layout[data-theme="dark"]::-webkit-scrollbar-thumb:hover {
+  background: #747d98;
+}
+
+/* Browser window scrollbar */
+html:has(.app-layout[data-theme="dark"]),
+body:has(.app-layout[data-theme="dark"]) {
+  color-scheme: dark;
+  scrollbar-color: #50576c #0b0d14;
+}
+
+html:has(.app-layout[data-theme="light"]),
+body:has(.app-layout[data-theme="light"]) {
+  color-scheme: light;
+  scrollbar-color: #c5c5d2 #f4f4f8;
+}
+
+html:has(.app-layout[data-theme="dark"])::-webkit-scrollbar,
+body:has(.app-layout[data-theme="dark"])::-webkit-scrollbar {
   width: 9px;
 }
 
-html[data-theme="dark"]::-webkit-scrollbar-track,
-body[data-theme="dark"]::-webkit-scrollbar-track {
-  background: #171923;
+html:has(.app-layout[data-theme="dark"])::-webkit-scrollbar-track,
+body:has(.app-layout[data-theme="dark"])::-webkit-scrollbar-track {
+  background: #0b0d14;
 }
 
-html[data-theme="dark"]::-webkit-scrollbar-thumb,
-body[data-theme="dark"]::-webkit-scrollbar-thumb {
-  background: #555b70;
+html:has(.app-layout[data-theme="dark"])::-webkit-scrollbar-thumb,
+body:has(.app-layout[data-theme="dark"])::-webkit-scrollbar-thumb {
+  background: #50576c;
   border-radius: 10px;
 }

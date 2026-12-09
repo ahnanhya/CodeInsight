@@ -184,25 +184,26 @@ function Analytics() {
     .join(" ");
 
   const cardStyle = {
-    background: "var(--card-bg, #ffffff)",
-    border: "1px solid var(--border-color, #e5e7eb)",
-    borderRadius: "12px",
-    padding: "20px",
-    minWidth: 0,
-  };
+  background: "var(--surface)",
+  border: "1px solid var(--border-color)",
+  borderRadius: "12px",
+  padding: "20px",
+  minWidth: 0,
+  color: "var(--text-primary)",
+};
 
-  const metricLabelStyle = {
-    color: "var(--muted-text, #64748b)",
-    fontSize: "13px",
-    marginBottom: "10px",
-  };
+const metricLabelStyle = {
+  color: "var(--text-secondary)",
+  fontSize: "13px",
+  marginBottom: "10px",
+};
 
-  const metricValueStyle = {
-    fontSize: "26px",
-    fontWeight: 700,
-    color: "var(--text-color, #111827)",
-    margin: 0,
-  };
+const metricValueStyle = {
+  fontSize: "26px",
+  fontWeight: 700,
+  color: "var(--text-primary)",
+  margin: 0,
+};
 
   return (
     <div className="page-content">
@@ -442,18 +443,10 @@ function Analytics() {
                 </label>
 
                 <select
-                  id="repository-filter"
-                  className="quality-repository-select"
-                  value={selectedRepository}
-                  onChange={handleRepositoryChange}
-                  style={{
-                    padding: "9px 12px",
-                    borderRadius: "8px",
-                    border: "1px solid var(--border-color, #d1d5db)",
-                    background: "var(--card-bg, #ffffff)",
-                    color: "var(--text-color, #111827)",
-                    maxWidth: "100%",
-                  }}
+                 id="repository-filter"
+                 className="quality-repository-select"
+                 value={selectedRepository}
+                 onChange={handleRepositoryChange}
                 >
                   <option value="">All Repositories</option>
 
