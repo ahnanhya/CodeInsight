@@ -1,0 +1,38 @@
+
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "http://localhost:8080/api",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+export const getDashboardStats = () =>
+  api.get("/dashboard/stats");
+
+export const getAllReviews = () =>
+  api.get("/reviews");
+
+export const getReviewById = (id) =>
+  api.get(`/reviews/${id}`);
+
+export const createReview = (review) =>
+  api.post("/reviews", review);
+
+export const deleteReview = (id) =>
+  api.delete(`/reviews/${id}`);
+
+export const getAllFindings = () =>
+  api.get("/findings");
+
+export const getIssueTypeAnalytics = () =>
+  api.get("/analytics/issue-types");
+
+export const getSeverityAnalytics = () =>
+  api.get("/analytics/severity");
+
+export const analyzePullRequest = (reviewId, pullRequestNumber) =>
+  api.post(`/github/analyze/${reviewId}/${pullRequestNumber}`);
+
+export default api;

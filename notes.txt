@@ -71,3 +71,20 @@ Unused variable
 Deep nesting
 
 --
+
+older	Purpose
+components	Sidebar, navbar, cards
+pages	Dashboard, findings, analytics
+services	Backend API connections
+styles	Shared styling
+
+--
+
+Method	Endpoint	                              Purpose
+POST	     /api/chat/conversations	               Create chat
+GET	     /api/chat/conversations	               Get chat history
+GET	     /api/chat/conversations/{id}/messages	Get messages
+POST	     /api/chat/conversations/{id}/messages	Send message
+DELETE	/api/chat/conversations/{id}	          Delete chat
+
+--
