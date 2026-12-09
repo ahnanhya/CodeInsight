@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 const api = axios.create({
@@ -31,6 +30,11 @@ export const getIssueTypeAnalytics = () =>
 
 export const getSeverityAnalytics = () =>
   api.get("/analytics/severity");
+
+export const getQualityTrends = (repositoryName = "") =>
+  api.get("/analytics/quality-trends", {
+    params: repositoryName ? { repositoryName } : {},
+  });
 
 export const analyzePullRequest = (reviewId, pullRequestNumber) =>
   api.post(`/github/analyze/${reviewId}/${pullRequestNumber}`);

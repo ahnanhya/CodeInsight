@@ -573,3 +573,71 @@
     gap: 7px;
   }
 }
+
+/* Quality analytics: dark theme fixes */
+
+html[data-theme="dark"] .quality-metric-card,
+body[data-theme="dark"] .quality-metric-card,
+html.dark .quality-metric-card,
+body.dark .quality-metric-card,
+.dark-theme .quality-metric-card {
+  background: #171923 !important;
+  border-color: #303747 !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .quality-metric-card p,
+body[data-theme="dark"] .quality-metric-card p,
+html.dark .quality-metric-card p,
+body.dark .quality-metric-card p,
+.dark-theme .quality-metric-card p {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .quality-repository-select,
+body[data-theme="dark"] .quality-repository-select,
+html.dark .quality-repository-select,
+body.dark .quality-repository-select,
+.dark-theme .quality-repository-select {
+  background-color: #171923 !important;
+  color: #f1f5f9 !important;
+  border-color: #303747 !important;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .quality-repository-select option,
+body[data-theme="dark"] .quality-repository-select option,
+html.dark .quality-repository-select option,
+body.dark .quality-repository-select option,
+.dark-theme .quality-repository-select option {
+  background: #171923;
+  color: #f1f5f9;
+}
+
+/* Dark scrollbar */
+html[data-theme="dark"],
+body[data-theme="dark"],
+html.dark,
+body.dark,
+.dark-theme {
+  scrollbar-color: #555b70 #171923;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar,
+body[data-theme="dark"]::-webkit-scrollbar,
+html.dark::-webkit-scrollbar,
+body.dark::-webkit-scrollbar {
+  width: 9px;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-track,
+body[data-theme="dark"]::-webkit-scrollbar-track {
+  background: #171923;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb,
+body[data-theme="dark"]::-webkit-scrollbar-thumb {
+  background: #555b70;
+  border-radius: 10px;
+}
