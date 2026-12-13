@@ -12,11 +12,13 @@
 
 package com.codelens.backend.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
@@ -38,6 +40,8 @@ public class CodeFinding {
 
     private String severity;
 
+    @Lob
+    @Column(name = "ai_recommendation", columnDefinition = "LONGTEXT")
     private String aiRecommendation;
 
     @ManyToOne

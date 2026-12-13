@@ -12,6 +12,9 @@ import Findings from "./pages/Findings";
 import Recommendations from "./pages/Recommendations";
 import Analytics from "./pages/Analytics";
 
+import Login from "./pages/Login";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 import "./App.css";
 import "./theme.css";
 
@@ -66,7 +69,13 @@ function AppLayout() {
 function App() {
   return (
     <BrowserRouter>
-      <AppLayout />
+      <Routes>
+        <Route path="/login" element={<Login />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/*" element={<AppLayout />} />
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

@@ -1,12 +1,18 @@
 
-import { useLocation } from "react-router-dom";
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+
 import {
   Bell,
   Search,
   CircleUserRound,
   Sun,
   Moon,
-  PanelLeftOpen
+  PanelLeftOpen,
+  LogOut,
+  Settings,
+  UserRound,
+  ChevronDown
 } from "lucide-react";
 
 const pageTitles = {
@@ -24,7 +30,33 @@ function Topbar({
   onToggleSidebar
 }) {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const [profileOpen, setProfileOpen] = useState(false);
+
   const title = pageTitles[location.pathname] || "CodeLens";
+
+  // Get the logged-in user's information.
+  const currentUser = (() => {
+   try {
+     return JSON.parse(
+       sessionStorage.getItem("codelens_user") || "{}"
+     );
+   } catch {
+     return {};
+   }
+  })();
+
+  const username = currentUser.username || "Developer";
+  const email = currentUser.email || "Administrator";
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("codelens_token");
+    sessionStorage.removeItem("codelens_user");
+
+    setProfileOpen(false);
+    navigate("/login", { replace: true });
+  };
 
   return (
     <header className="topbar">
@@ -64,16 +96,78 @@ function Topbar({
           }
         </button>
 
-        <button className="icon-button" title="Notifications">
+        <button
+          className="icon-button"
+          title="Notifications"
+          aria-label="Notifications"
+        >
           <Bell size={19} />
         </button>
 
-        <div className="profile">
-          <CircleUserRound size={29} />
-          <div>
-            <strong>Developer</strong>
-            <span>Administrator</span>
-          </div>
+        <div className="profile-container">
+          <button
+            className="profile profile-trigger"
+            onClick={() => setProfileOpen(!profileOpen)}
+            aria-label="Open user menu"
+            aria-expanded={profileOpen}
+          >
+            <CircleUserRound size={29} />
+
+            <div className="profile-info">
+              <strong>{username}</strong>
+              <span>{email}</span>
+            </div>
+
+            <ChevronDown size={15} />
+          </button>
+
+          {profileOpen && (
+            <div className="profile-dropdown">
+
+              <div className="profile-dropdown-header">
+                <CircleUserRound size={35} />
+                <div>
+                  <strong>{username}</strong>
+                  <span>{email}</span>
+                </div>
+              </div>
+
+              <div className="profile-dropdown-divider" />
+
+              <button
+                className="profile-menu-item"
+                onClick={() => {
+                  setProfileOpen(false);
+                  navigate("/account");
+                }}
+              >
+                <UserRound size={17} />
+                <span>Account</span>
+              </button>
+
+              <button
+                className="profile-menu-item"
+                onClick={() => {
+                  setProfileOpen(false);
+                  navigate("/settings");
+                }}
+              >
+                <Settings size={17} />
+                <span>Settings</span>
+              </button>
+
+              <div className="profile-dropdown-divider" />
+
+              <button
+                className="profile-menu-item logout-item"
+                onClick={handleLogout}
+              >
+                <LogOut size={17} />
+                <span>Log out</span>
+              </button>
+
+            </div>
+          )}
         </div>
       </div>
     </header>

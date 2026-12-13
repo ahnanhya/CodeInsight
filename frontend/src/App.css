@@ -903,3 +903,129 @@ td {
     padding: 17px;
   }
 }
+
+/* ==============================
+   PROFILE DROPDOWN MENU
+================================ */
+
+.profile-container {
+  position: relative;
+}
+
+.app-layout .profile-trigger {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-layout .profile-trigger:hover {
+  background: var(--surface-secondary);
+  border-radius: 9px;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 3px;
+}
+
+.profile-info strong {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.profile-info span {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.app-layout .profile-dropdown {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 250px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
+  z-index: 1000;
+}
+
+.profile-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  color: var(--accent);
+}
+
+.profile-dropdown-header div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-dropdown-header strong {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.profile-dropdown-header span {
+  font-size: 11px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.profile-dropdown-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 8px 0;
+}
+
+.app-layout .profile-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-layout .profile-menu-item:hover {
+  background: var(--surface-secondary);
+  color: var(--accent);
+}
+
+.app-layout .profile-menu-item.logout-item {
+  color: #dc3545;
+}
+
+.app-layout .profile-menu-item.logout-item:hover {
+  background: var(--accent-soft);
+  color: #dc3545;
+}
+
+@media (max-width: 600px) {
+  .profile-info {
+    display: none;
+  }
+
+  .app-layout .profile-dropdown {
+    width: 230px;
+  }
+}
