@@ -21,6 +21,8 @@ const pageTitles = {
   "/findings": "Code Findings",
   "/recommendations": "AI Recommendations",
   "/analytics": "Analytics",
+  "/account": "Account",
+  "/settings": "Settings",
 };
 
 function Topbar({

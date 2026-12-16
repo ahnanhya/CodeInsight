@@ -9,12 +9,14 @@ import {
   Code2,
   ShieldCheck,
   PanelLeftClose,
-  PanelLeftOpen
+  PanelLeftOpen,
+  FolderGit2
 } from "lucide-react";
 
 const menuItems = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },
   { name: "Pull Requests", path: "/pull-requests", icon: GitPullRequest },
+  { name: "Repositories", path: "/repositories", icon: FolderGit2 },
   { name: "Code Findings", path: "/findings", icon: Bug },
   { name: "AI Recommendations", path: "/recommendations", icon: Sparkles },
   { name: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },

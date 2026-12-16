@@ -35,6 +35,15 @@ public class User {
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
 
+    @Column(name = "theme_preference", nullable = false, length = 10)
+    private String themePreference = "light";
+    
+    @Column(name = "email_notifications_enabled", nullable = false)
+    private boolean emailNotificationsEnabled = true;
+
+    @Column(name = "review_notifications_enabled", nullable = false)
+    private boolean reviewNotificationsEnabled = true;
+
     private LocalDateTime createdAt;
 
     @PrePersist
@@ -75,5 +84,29 @@ public class User {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getThemePreference() {
+        return themePreference;
+   }
+
+    public void setThemePreference(String themePreference) {
+        this.themePreference = themePreference;
+    }
+
+    public boolean isEmailNotificationsEnabled() {
+        return emailNotificationsEnabled;
+    }
+
+    public void setEmailNotificationsEnabled(boolean enabled) {
+        this.emailNotificationsEnabled = enabled;
+    }
+
+    public boolean isReviewNotificationsEnabled() {
+        return reviewNotificationsEnabled;
+    }
+
+    public void setReviewNotificationsEnabled(boolean enabled) {
+        this.reviewNotificationsEnabled = enabled;
     }
 }

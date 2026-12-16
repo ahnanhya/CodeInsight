@@ -1,0 +1,289 @@
+ .repositories-page {
+  width: 100%;
+  color: var(--text-primary);
+}
+
+.repositories-heading,
+.repository-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.repositories-eyebrow {
+  margin: 0 0 7px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.repositories-heading h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 28px;
+}
+
+.repositories-subtitle,
+.repository-card-title p,
+.repository-list-heading p {
+  margin: 7px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.repositories-refresh,
+.repository-remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.repositories-refresh {
+  width: 40px;
+  height: 40px;
+}
+
+.repositories-refresh:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.repository-connect-card,
+.repository-list-section {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.repository-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.repository-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.repository-card-title h2,
+.repository-list-heading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 17px;
+}
+
+.repository-add-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 13px;
+  margin-top: 22px;
+}
+
+.repository-add-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.repository-add-form input {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  outline: none;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.repository-add-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.repository-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.repository-add-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.repository-message {
+  margin: 13px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.repository-message.error {
+  border: 1px solid #e8a5a5;
+  background: color-mix(in srgb, #e5484d 9%, var(--surface));
+  color: #d94b50;
+}
+
+.repository-message.success {
+  border: 1px solid #8bc9a1;
+  background: color-mix(in srgb, #16a36a 9%, var(--surface));
+  color: #168451;
+}
+
+.repository-hint {
+  margin: 13px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.repository-list {
+  display: grid;
+  gap: 11px;
+  margin-top: 17px;
+}
+
+.repository-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-secondary);
+}
+
+.repository-item-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.repository-item-copy {
+  min-width: 0;
+}
+
+.repository-item-copy > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.repository-item-copy > a:hover {
+  text-decoration: underline;
+}
+
+.repository-item-copy > p {
+  margin: 6px 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.repository-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.repository-remove-button {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  color: #d94b50;
+}
+
+.repository-remove-button:hover {
+  background: color-mix(in srgb, #e5484d 10%, var(--surface));
+}
+
+.repository-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 180px;
+  margin-top: 16px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.repository-empty-state h3 {
+  margin: 3px 0 0;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.repository-empty-state p {
+  margin: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .repository-add-form {
+    grid-template-columns: 1fr;
+  }
+
+  .repository-add-button {
+    width: 100%;
+  }
+
+  .repository-connect-card,
+  .repository-list-section {
+    padding: 16px;
+  }
+
+  .repository-meta {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
