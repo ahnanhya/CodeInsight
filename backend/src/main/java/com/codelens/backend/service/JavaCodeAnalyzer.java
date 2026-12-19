@@ -10,18 +10,17 @@ import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
-// CodeLens entity
 import com.codelens.backend.entity.CodeFinding;
-
-// JavaParser imports
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.DoubleLiteralExpr;
 import com.github.javaparser.ast.expr.IntegerLiteralExpr;
 import com.github.javaparser.ast.expr.LongLiteralExpr;
+import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.stmt.CatchClause;
 import com.github.javaparser.ast.stmt.DoStmt;
@@ -399,6 +398,122 @@ public class JavaCodeAnalyzer {
                         line,
                         "MEDIUM",
                         "Reduce nesting by extracting logic into smaller methods or using early returns.");
+            }
+        }
+                // 11. Detect possible hardcoded credentials
+        for (VariableDeclarator variable : variables) {
+
+            String variableName = variable.getNameAsString();
+
+            boolean sensitiveName = variableName.matches(
+                    "(?i).*(password|passwd|secret|token|api.?key|access.?key).*"
+            );
+
+            if (sensitiveName
+                    && variable.getInitializer().isPresent()
+                    && variable.getInitializer().get().isStringLiteralExpr()) {
+
+                String value = variable.getInitializer()
+                        .get().asStringLiteralExpr().asString();
+
+                if (!value.trim().isEmpty()) {
+
+                    int line = variable.getBegin()
+                            .map(position -> position.line)
+                            .orElse(0);
+
+                    addFinding(findings, javaFile,
+                            "POSSIBLE_HARDCODED_CREDENTIAL",
+                            "A sensitive variable appears to contain a hardcoded string value.",
+                            line,
+                            "HIGH",
+                            "Do not store passwords, tokens or API keys directly in source code. Use environment variables or a secure secrets manager.");
+                }
+            }
+        }
+
+        // 12. Detect empty finally blocks
+        List<TryStmt> tryStatements =
+                compilationUnit.findAll(TryStmt.class);
+
+        for (TryStmt tryStatement : tryStatements) {
+
+            if (tryStatement.getFinallyBlock().isPresent()
+                    && tryStatement.getFinallyBlock().get()
+                            .getStatements().isEmpty()) {
+
+                int line = tryStatement.getFinallyBlock().get()
+                        .getBegin()
+                        .map(position -> position.line)
+                        .orElse(0);
+
+                addFinding(findings, javaFile,
+                        "EMPTY_FINALLY_BLOCK",
+                        "An empty finally block was detected.",
+                        line,
+                        "LOW",
+                        "Remove the unnecessary finally block or add the required cleanup logic.");
+            }
+        }
+
+        // 13. Detect direct console output
+        List<MethodCallExpr> methodCalls =
+                compilationUnit.findAll(MethodCallExpr.class);
+
+        for (MethodCallExpr methodCall : methodCalls) {
+
+            String methodName = methodCall.getNameAsString();
+
+            String scope = methodCall.getScope()
+                    .map(Object::toString)
+                    .orElse("");
+
+            boolean consoleOutput =
+                    (methodName.equals("println")
+                            || methodName.equals("print"))
+                    && (scope.equals("System.out")
+                            || scope.equals("System.err"));
+
+            if (consoleOutput) {
+
+                int line = methodCall.getBegin()
+                        .map(position -> position.line)
+                        .orElse(0);
+
+                addFinding(findings, javaFile,
+                        "DIRECT_CONSOLE_OUTPUT",
+                        "Direct console output using " + scope + " was detected.",
+                        line,
+                        "LOW",
+                        "Consider using a logging framework such as SLF4J instead of direct console output.");
+            }
+        }
+
+        // 14. Detect oversized classes
+        List<ClassOrInterfaceDeclaration> classes =
+                compilationUnit.findAll(ClassOrInterfaceDeclaration.class);
+
+        for (ClassOrInterfaceDeclaration classDeclaration : classes) {
+
+            int startLine = classDeclaration.getBegin()
+                    .map(position -> position.line)
+                    .orElse(0);
+
+            int endLine = classDeclaration.getEnd()
+                    .map(position -> position.line)
+                    .orElse(0);
+
+            int classLength = endLine - startLine + 1;
+
+            if (classLength > 300) {
+
+                addFinding(findings, javaFile,
+                        "OVERSIZED_CLASS",
+                        "Class " + classDeclaration.getNameAsString()
+                                + " contains more than 300 lines.",
+                        startLine,
+                        "MEDIUM",
+                        "Consider splitting the class into smaller classes with separate responsibilities.");
             }
         }
 
