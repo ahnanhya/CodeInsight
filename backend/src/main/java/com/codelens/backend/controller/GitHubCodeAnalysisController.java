@@ -1,4 +1,3 @@
-
 package com.codelens.backend.controller;
 
 import java.io.IOException;
@@ -42,7 +41,6 @@ public class GitHubCodeAnalysisController {
             CodeReviewService codeReviewService,
             CodeFindingService codeFindingService,
             OllamaAIService ollamaAIService) {
-
         this.gitHubService = gitHubService;
         this.javaCodeAnalyzer = javaCodeAnalyzer;
         this.codeReviewService = codeReviewService;
@@ -55,167 +53,98 @@ public class GitHubCodeAnalysisController {
             @PathVariable Long reviewId,
             @PathVariable int pullRequestNumber) throws IOException {
 
-        CodeReview review =
-                codeReviewService.getReviewById(reviewId);
-
-        List<Map<String, Object>> files =
-                gitHubService.getPullRequestFiles(pullRequestNumber);
-
-        List<CodeFinding> savedFindings = new ArrayList<>();
-
-        Map<String, String> recommendationCache = new HashMap<>();
-
-        int analyzedLinesOfCode = 0;
-
+        CodeReview review = codeReviewService.getReviewById(reviewId);
         review.setStatus("IN_PROGRESS");
         codeReviewService.saveReview(review);
 
-        for (Map<String, Object> file : files) {
-
-            String fileName = (String) file.get("filename");
-            String status = (String) file.get("status");
-            String rawUrl = (String) file.get("contents_url");
-
-            if (fileName == null || !fileName.endsWith(".java")) {
-                continue;
+        try {
+            String[] repositoryParts = review.getRepositoryName().split("/", 2);
+            if (repositoryParts.length != 2 || repositoryParts[0].isBlank()
+                    || repositoryParts[1].isBlank()) {
+                throw new IllegalArgumentException("Repository must use owner/repository format.");
             }
 
-            if ("removed".equals(status) || rawUrl == null) {
-                continue;
-            }
+            String owner = repositoryParts[0];
+            String repository = repositoryParts[1];
+            List<Map<String, Object>> files =
+                    gitHubService.getPullRequestFiles(owner, repository, pullRequestNumber);
 
-            String sourceCode =
-                    gitHubService.getFileContent(rawUrl);
+            // Build the complete new result first. Existing findings are not touched
+            // unless GitHub retrieval and analysis both finish successfully.
+            List<CodeFinding> newFindings = new ArrayList<>();
+            Map<String, String> recommendationCache = new HashMap<>();
+            int analyzedLinesOfCode = 0;
 
-            // Count non-empty lines in analysed Java source.
-            analyzedLinesOfCode += (int) sourceCode.lines()
-                    .filter(line -> !line.isBlank())
-                    .count();
+            for (Map<String, Object> file : files) {
+                String fileName = (String) file.get("filename");
+                String fileStatus = (String) file.get("status");
+                String rawUrl = (String) file.get("contents_url");
 
-            Path tempFile =
-                    Files.createTempFile("codelens-", ".java");
-
-            try {
-                Files.writeString(tempFile, sourceCode);
-
-                List<CodeFinding> findings =
-                        javaCodeAnalyzer.analyzeFile(tempFile.toFile());
-
-                for (CodeFinding finding : findings) {
-
-                    finding.setFileName(fileName);
-                    finding.setCodeReview(review);
-
-                    // Prevent duplicate findings.
-                    if (codeFindingService.findingExists(finding)) {
-                        continue;
-                    }
-
-                    String issueType = finding.getIssueType();
-
-                    // Reuse cached AI recommendations.
-                    if (recommendationCache.containsKey(issueType)) {
-
-                        finding.setAiRecommendation(
-                                recommendationCache.get(issueType)
-                        );
-
-                    } else {
-
-                        try {
-                            String aiResponse =
-                                    ollamaAIService.generateRecommendation(
-                                            finding.getIssueType(),
-                                            finding.getDescription(),
-                                            finding.getSeverity()
-                                    );
-
-                            finding.setAiRecommendation(aiResponse);
-
-                            recommendationCache.put(
-                                    issueType,
-                                    aiResponse
-                            );
-
-                        } catch (Exception e) {
-
-                            System.err.println(
-                                    "Ollama AI unavailable. Using fallback recommendation: "
-                                            + e.getMessage()
-                            );
-
-                            recommendationCache.put(
-                                    issueType,
-                                    finding.getAiRecommendation()
-                            );
-                        }
-                    }
-
-                    // Save finding in MySQL.
-                    CodeFinding savedFinding =
-                            codeFindingService.saveFinding(finding);
-
-                    if (savedFinding != null) {
-                        savedFindings.add(savedFinding);
-                    }
+                if (fileName == null || !fileName.toLowerCase().endsWith(".java")
+                        || "removed".equalsIgnoreCase(fileStatus) || rawUrl == null) {
+                    continue;
                 }
 
-            } finally {
-                Files.deleteIfExists(tempFile);
+                String sourceCode = gitHubService.getFileContent(rawUrl);
+                analyzedLinesOfCode += (int) sourceCode.lines()
+                        .filter(line -> !line.isBlank()).count();
+
+                Path tempFile = Files.createTempFile("codelens-", ".java");
+                try {
+                    Files.writeString(tempFile, sourceCode);
+                    List<CodeFinding> findings = javaCodeAnalyzer.analyzeFile(tempFile.toFile());
+
+                    for (CodeFinding finding : findings) {
+                        finding.setFileName(fileName);
+                        finding.setCodeReview(review);
+                        String issueType = finding.getIssueType();
+
+                        if (recommendationCache.containsKey(issueType)) {
+                            finding.setAiRecommendation(recommendationCache.get(issueType));
+                        } else {
+                            try {
+                                String recommendation = ollamaAIService.generateRecommendation(
+                                        finding.getIssueType(), finding.getDescription(), finding.getSeverity());
+                                finding.setAiRecommendation(recommendation);
+                                recommendationCache.put(issueType, recommendation);
+                            } catch (Exception aiError) {
+                                // AI is optional; retain the analyzer's fallback recommendation.
+                                recommendationCache.put(issueType, finding.getAiRecommendation());
+                            }
+                        }
+                        newFindings.add(finding);
+                    }
+                } finally {
+                    Files.deleteIfExists(tempFile);
+                }
             }
-        }
 
-        // Get all findings belonging to this review.
-        List<CodeFinding> allFindings =
-                codeFindingService.getFindingsByReviewId(reviewId);
-
-        // Calculate severity-weighted issue points.
-        int weightedIssuePoints = 0;
-
-        for (CodeFinding finding : allFindings) {
-
-            String severity = finding.getSeverity();
-
-            if ("HIGH".equalsIgnoreCase(severity)) {
-                weightedIssuePoints += 10;
-
-            } else if ("MEDIUM".equalsIgnoreCase(severity)) {
-                weightedIssuePoints += 4;
-
-            } else if ("LOW".equalsIgnoreCase(severity)) {
-                weightedIssuePoints += 1;
+            int weightedIssuePoints = 0;
+            for (CodeFinding finding : newFindings) {
+                String severity = finding.getSeverity();
+                if ("HIGH".equalsIgnoreCase(severity)) weightedIssuePoints += 10;
+                else if ("MEDIUM".equalsIgnoreCase(severity)) weightedIssuePoints += 4;
+                else if ("LOW".equalsIgnoreCase(severity)) weightedIssuePoints += 1;
             }
+
+            double qualityScore = analyzedLinesOfCode <= 0 ? 0.0
+                    : Math.max(0.0, 100.0 - ((weightedIssuePoints * SCORE_PENALTY_FACTOR)
+                            / analyzedLinesOfCode));
+            qualityScore = Math.round(qualityScore * 100.0) / 100.0;
+
+            // Replace old findings atomically only after the new analysis is ready.
+            codeFindingService.replaceFindingsForReview(review.getId(), newFindings);
+
+            review.setAnalyzedLinesOfCode(analyzedLinesOfCode);
+            review.setQualityScore(qualityScore);
+            review.setStatus("COMPLETED");
+            codeReviewService.saveReview(review);
+
+            return codeFindingService.getFindingsByReviewId(review.getId());
+        } catch (IOException | RuntimeException error) {
+            review.setStatus("FAILED");
+            codeReviewService.saveReview(review);
+            throw error;
         }
-
-        // Save analysed code size.
-        review.setAnalyzedLinesOfCode(analyzedLinesOfCode);
-
-        double qualityScore;
-
-        if (analyzedLinesOfCode <= 0) {
-
-            qualityScore = 0.0;
-
-        } else {
-
-            // Calculate penalty according to code size.
-            double penalty =
-                    (weightedIssuePoints * SCORE_PENALTY_FACTOR)
-                            / analyzedLinesOfCode;
-
-            // Calculate quality score.
-            qualityScore = Math.max(0.0, 100.0 - penalty);
-
-            // Round to two decimal places.
-            qualityScore =
-                    Math.round(qualityScore * 100.0) / 100.0;
-        }
-
-        review.setQualityScore(qualityScore);
-        review.setStatus("COMPLETED");
-
-        codeReviewService.saveReview(review);
-
-        return savedFindings;
     }
 }

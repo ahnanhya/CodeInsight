@@ -44,7 +44,7 @@ public class PullRequestAnalysisService {
         return gitHubService.getPullRequests(owner, repository);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void analyze(String owner, String repository, int pullRequestNumber,
                         String headSha, CodeReview review) throws IOException {
 

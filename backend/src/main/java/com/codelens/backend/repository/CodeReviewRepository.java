@@ -15,4 +15,10 @@ public interface CodeReviewRepository extends JpaRepository<CodeReview, Long> {
 
     Optional<CodeReview> findFirstByRepositoryNameIgnoreCaseAndPullRequestNumber(
             String repositoryName, Integer pullRequestNumber);
+
+    List<CodeReview> findAllByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDesc(
+            String repositoryName, Integer pullRequestNumber);
+
+    Optional<CodeReview> findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDesc(
+            String repositoryName, Integer pullRequestNumber);
 }

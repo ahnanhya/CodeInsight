@@ -64,7 +64,7 @@ public class GitHubPullRequestMonitor {
             String fullName = repository.getFullName();
 
             Optional<CodeReview> existing =
-                    codeReviewRepository.findFirstByRepositoryNameIgnoreCaseAndPullRequestNumber(
+                    codeReviewRepository.findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDesc(
                             fullName, number);
 
             if (existing.isPresent() && sha.equals(existing.get().getHeadSha())
