@@ -1,8 +1,6 @@
 package com.codelens.backend.service;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -27,7 +25,7 @@ public class PullRequestAnalysisService {
     private final ConcurrentHashMap<String, ReentrantLock> analysisLocks = new ConcurrentHashMap<>();
 
     private final GitHubService gitHubService;
-    private final JavaCodeAnalyzer javaCodeAnalyzer;
+    private final MultiLanguageCodeAnalyzer multiLanguageCodeAnalyzer;
     private final StaticAnalysisToolService staticAnalysisToolService;
     private final CodeReviewService codeReviewService;
     private final CodeFindingService codeFindingService;
@@ -35,13 +33,13 @@ public class PullRequestAnalysisService {
 
     public PullRequestAnalysisService(
             GitHubService gitHubService,
-            JavaCodeAnalyzer javaCodeAnalyzer,
+            MultiLanguageCodeAnalyzer multiLanguageCodeAnalyzer,
             StaticAnalysisToolService staticAnalysisToolService,
             CodeReviewService codeReviewService,
             CodeFindingService codeFindingService,
             OllamaAIService ollamaAIService) {
         this.gitHubService = gitHubService;
-        this.javaCodeAnalyzer = javaCodeAnalyzer;
+        this.multiLanguageCodeAnalyzer = multiLanguageCodeAnalyzer;
         this.staticAnalysisToolService = staticAnalysisToolService;
         this.codeReviewService = codeReviewService;
         this.codeFindingService = codeFindingService;
@@ -93,26 +91,23 @@ public class PullRequestAnalysisService {
                     String fileStatus = (String) file.get("status");
                     String rawUrl = (String) file.get("contents_url");
 
-                    if (fileName == null || !fileName.toLowerCase(Locale.ROOT).endsWith(".java")
+                    if (fileName == null || !multiLanguageCodeAnalyzer.supports(fileName)
                             || "removed".equalsIgnoreCase(fileStatus) || rawUrl == null) {
                         continue;
                     }
 
                     String sourceCode = gitHubService.getFileContent(rawUrl);
-                    javaSources.put(fileName, sourceCode);
+                    String language = multiLanguageCodeAnalyzer.languageFor(fileName);
+                    if ("JAVA".equals(language)) {
+                        javaSources.put(fileName, sourceCode);
+                    }
                     analyzedLinesOfCode += (int) sourceCode.lines()
                             .filter(line -> !line.isBlank()).count();
 
-                    Path tempFile = Files.createTempFile("codelens-", ".java");
-                    try {
-                        Files.writeString(tempFile, sourceCode);
-                        List<CodeFinding> parserFindings =
-                                javaCodeAnalyzer.analyzeFile(tempFile.toFile());
-                        collectFindings(parserFindings, fileName, review,
-                                recommendationCache, collectedFindings);
-                    } finally {
-                        Files.deleteIfExists(tempFile);
-                    }
+                    List<CodeFinding> languageFindings =
+                            multiLanguageCodeAnalyzer.analyze(fileName, sourceCode);
+                    collectFindings(languageFindings, fileName, review,
+                            recommendationCache, collectedFindings);
                 }
 
                 // Run PMD/Checkstyle against a generated project, never the PR's build scripts.
@@ -175,8 +170,12 @@ public class PullRequestAnalysisService {
                 finding.setFileName(fallbackFileName);
             }
             finding.setCodeReview(review);
+            if (finding.getLanguage() == null) {
+                finding.setLanguage(multiLanguageCodeAnalyzer.languageFor(finding.getFileName()));
+            }
 
-            String issueType = finding.getIssueType();
+            String issueType = (finding.getLanguage() == null ? "" : finding.getLanguage())
+                    + ":" + finding.getIssueType();
             if (recommendationCache.containsKey(issueType)) {
                 finding.setAiRecommendation(recommendationCache.get(issueType));
             } else {

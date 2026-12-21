@@ -408,3 +408,31 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.repository-analyze-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin-top: 14px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.repository-analyze-button:disabled { opacity: .65; cursor: wait; }
+.repository-analysis-result {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.repository-analysis-result strong { color: var(--text-primary); }

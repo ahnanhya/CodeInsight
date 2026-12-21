@@ -50,6 +50,8 @@ export default function Repositories() {
   const [pageError, setPageError] = useState("");
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
+  const [analyzingRepositoryId, setAnalyzingRepositoryId] = useState(null);
+  const [analysisResults, setAnalysisResults] = useState({});
 
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const filteredRepositories = repositories.filter((repo) =>
@@ -103,6 +105,21 @@ export default function Repositories() {
       setFormError(getErrorMessage(error));
     } finally {
       setAdding(false);
+    }
+  }
+
+  async function handleAnalyzeRepository(repo) {
+    setPageError("");
+    setSuccess("");
+    setAnalyzingRepositoryId(repo.id);
+    try {
+      const response = await api.post(`/repositories/${repo.id}/analyze`);
+      setAnalysisResults((current) => ({ ...current, [repo.id]: response.data }));
+      setSuccess(`Analysis completed for ${repo.fullName}.`);
+    } catch (error) {
+      setPageError(getErrorMessage(error));
+    } finally {
+      setAnalyzingRepositoryId(null);
     }
   }
 
@@ -309,6 +326,25 @@ export default function Repositories() {
                             {formatConnectedDate(repo.connectedAt)}
                           </strong>
                         </div>
+                        <button
+                          className="repository-analyze-button"
+                          type="button"
+                          onClick={() => handleAnalyzeRepository(repo)}
+                          disabled={analyzingRepositoryId === repo.id}
+                        >
+                          <Search size={15} />
+                          {analyzingRepositoryId === repo.id ? "Analysing repository..." : "Analyse repository"}
+                        </button>
+                        {analysisResults[repo.id] && (
+                          <div className="repository-analysis-result">
+                            <strong>Latest analysis</strong>
+                            <span>{analysisResults[repo.id].analyzedFiles} files · {analysisResults[repo.id].analyzedLines} non-empty lines</span>
+                            <span>Quality score: {analysisResults[repo.id].qualityScore}/100</span>
+                            <span>Languages: {Object.entries(analysisResults[repo.id].filesByLanguage || {})
+                              .map(([language, count]) => `${language}: ${count}`).join(" · ") || "None detected"}</span>
+                            <span>{analysisResults[repo.id].findings?.length || 0} findings detected</span>
+                          </div>
+                        )}
                         {repo.htmlUrl && (
                           <a
                             className="repository-github-link"

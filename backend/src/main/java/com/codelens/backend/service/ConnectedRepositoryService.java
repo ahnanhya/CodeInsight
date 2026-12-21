@@ -6,6 +6,7 @@ import com.codelens.backend.entity.ConnectedRepository;
 import com.codelens.backend.entity.User;
 import com.codelens.backend.repository.ConnectedRepositoryRepository;
 import com.codelens.backend.repository.UserRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -86,6 +87,14 @@ public class ConnectedRepositoryService {
         return toResponse(repository.save(connected));
     }
 
+    @Transactional(readOnly = true)
+    public ConnectedRepository getOwnedRepository(String authenticatedEmail, Long repositoryId) {
+        User user = findUser(authenticatedEmail);
+        return repository.findByIdAndUser_Id(repositoryId, user.getId())
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Repository not found in your account."));
+    }
+
     @Transactional
     public void removeRepository(String authenticatedEmail, Long repositoryId) {
         User user = findUser(authenticatedEmail);
@@ -119,14 +128,22 @@ public class ConnectedRepositoryService {
             }
             if (response.statusCode() == 404) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "GitHub repository was not found or is not accessible with the configured GitHub token.");
+                    appendGitHubMessage(
+                        "GitHub repository was not found or is not accessible with the configured GITHUB_TOKEN.",
+                        response.body()));
             }
             if (response.statusCode() == 401 || response.statusCode() == 403) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "GitHub denied access. Check the configured GITHUB_TOKEN and its repository permissions.");
+                String reason = response.statusCode() == 401
+                    ? "GitHub rejected the configured GITHUB_TOKEN. Verify that it is valid."
+                    : "GitHub denied access to this repository. Check the GITHUB_TOKEN repository permissions and API rate limit.";
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                    appendGitHubMessage(reason, response.body()));
             }
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                "GitHub could not complete the repository lookup. HTTP status: " + response.statusCode());
+                appendGitHubMessage(
+                    "GitHub could not complete the repository lookup. HTTP status: "
+                        + response.statusCode() + ".",
+                    response.body()));
 
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
@@ -135,6 +152,23 @@ public class ConnectedRepositoryService {
         } catch (IOException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                 "Could not read the response from GitHub.");
+        }
+    }
+
+    private String appendGitHubMessage(String reason, String responseBody) {
+        if (responseBody == null || responseBody.isBlank()) {
+            return reason;
+        }
+
+        try {
+            String githubMessage = objectMapper.readTree(responseBody)
+                .path("message")
+                .asText("");
+            return githubMessage.isBlank()
+                ? reason
+                : reason + " GitHub reported: " + githubMessage;
+        } catch (JsonProcessingException exception) {
+            return reason;
         }
     }
 

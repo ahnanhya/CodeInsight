@@ -16,6 +16,7 @@ export function groupFindings(findings) {
     const repositoryName = review.repositoryName?.trim() || "";
     const fileName = String(finding.fileName || "").replaceAll("\\", "/").trim();
     const issueType = normalizedText(finding.issueType);
+    const language = normalizedText(finding.language || "unknown");
     const description = normalizedText(finding.description);
     const scope = repositoryName
       ? repositoryName.toLowerCase()
@@ -23,7 +24,7 @@ export function groupFindings(findings) {
         ? `review:${review.id}`
         : `finding:${finding.id}`;
     const key = issueType && fileName && description
-      ? JSON.stringify([scope, issueType, fileName, description])
+      ? JSON.stringify([scope, language, issueType, fileName, description])
       : `finding:${finding.id ?? index}`;
 
     let group = groups.get(key);

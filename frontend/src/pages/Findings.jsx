@@ -35,6 +35,7 @@ function Findings() {
   const filteredFindings = groupedFindings.filter((finding) => {
     const text = [
       finding.repositoryName,
+      finding.language,
       finding.issueType,
       finding.description,
       finding.fileName,
@@ -113,7 +114,7 @@ function Findings() {
               <div className="finding-top">
                 <div>
                   <span className="issue-type">
-                    {finding.issueType}
+                    {finding.language || "LANGUAGE UNKNOWN"} · {finding.issueType}
                   </span>
 
                   <h3>{finding.description}</h3>
@@ -132,6 +133,7 @@ function Findings() {
                 {finding.repositoryName && (
                   <span>Repository: {finding.repositoryName}</span>
                 )}
+                <span>Language: {finding.language || "Not recorded"}</span>
                 <span>File: {finding.fileName || "—"}</span>
                 <span>
                   {finding.occurrenceCount} occurrence

@@ -30,6 +30,9 @@ public class CodeFinding {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "programming_language", length = 20)
+    private String language;
+
     private String issueType;
 
     private String description;
@@ -53,6 +56,14 @@ public class CodeFinding {
 
     public Long getId() {
         return id;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
     }
 
     public String getIssueType() {

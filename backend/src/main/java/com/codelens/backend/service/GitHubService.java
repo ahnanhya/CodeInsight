@@ -65,6 +65,14 @@ public class GitHubService {
                 });
     }
 
+    /** Returns the recursive Git tree for a repository branch or commit SHA. */
+    public Map<String, Object> getRepositoryTree(String owner, String repo, String ref) {
+        return restClient.get()
+                .uri("/repos/{owner}/{repo}/git/trees/{ref}?recursive=1", owner, repo, ref)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
     public String getFileContent(String owner, String repo, String path, String ref) {
         Map<String, Object> response = restClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/repos/{owner}/{repo}/contents/")

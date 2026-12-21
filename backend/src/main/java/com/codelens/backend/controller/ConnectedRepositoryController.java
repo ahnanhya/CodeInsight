@@ -2,6 +2,10 @@ package com.codelens.backend.controller;
 
 import com.codelens.backend.dto.AddRepositoryRequest;
 import com.codelens.backend.dto.ConnectedRepositoryResponse;
+import com.codelens.backend.dto.RepositoryAnalysisResponse;
+import com.codelens.backend.entity.ConnectedRepository;
+import com.codelens.backend.service.RepositoryAnalysisService;
+import java.io.IOException;
 import com.codelens.backend.service.ConnectedRepositoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,9 +21,13 @@ import java.util.List;
 public class ConnectedRepositoryController {
 
     private final ConnectedRepositoryService repositoryService;
+    private final RepositoryAnalysisService repositoryAnalysisService;
 
-    public ConnectedRepositoryController(ConnectedRepositoryService repositoryService) {
+    public ConnectedRepositoryController(
+            ConnectedRepositoryService repositoryService,
+            RepositoryAnalysisService repositoryAnalysisService) {
         this.repositoryService = repositoryService;
+        this.repositoryAnalysisService = repositoryAnalysisService;
     }
 
     @GetMapping
@@ -36,6 +44,18 @@ public class ConnectedRepositoryController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(repositoryService.addRepository(authentication.getName(), request));
+    }
+
+    /** Analyses source files from a repository already connected to the signed-in account. */
+    @PostMapping("/{id}/analyze")
+    public ResponseEntity<RepositoryAnalysisResponse> analyzeConnectedRepository(
+            Authentication authentication,
+            @PathVariable Long id,
+            @RequestParam(required = false) String branch
+    ) throws IOException {
+        ConnectedRepository connected = repositoryService.getOwnedRepository(
+                authentication.getName(), id);
+        return ResponseEntity.ok(repositoryAnalysisService.analyze(connected, branch));
     }
 
     @DeleteMapping("/{id}")
