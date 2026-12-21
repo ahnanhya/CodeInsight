@@ -31,8 +31,6 @@ function AppLayout() {
     () => localStorage.getItem("codelens-theme") || "light"
   );
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-
   // Load the user's saved theme from the backend.
   useEffect(() => {
     let active = true;
@@ -64,28 +62,12 @@ function AppLayout() {
     setTheme(current => current === "light" ? "dark" : "light");
   };
 
-  const toggleSidebar = () => {
-    setSidebarCollapsed(current => !current);
-  };
-
   return (
     <div className="app-layout" data-theme={theme}>
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        onToggle={toggleSidebar}
-      />
+      <Sidebar collapsed />
 
-      <main
-        className={`main-area ${
-          sidebarCollapsed ? "sidebar-collapsed" : ""
-        }`}
-      >
-        <Topbar
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          sidebarCollapsed={sidebarCollapsed}
-          onToggleSidebar={toggleSidebar}
-        />
+      <main className="main-area sidebar-collapsed">
+        <Topbar theme={theme} onToggleTheme={toggleTheme} />
 
         <Routes>
           <Route path="/" element={<Dashboard />} />

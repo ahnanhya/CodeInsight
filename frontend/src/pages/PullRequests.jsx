@@ -8,7 +8,7 @@ import {
 } from "../services/api";
 
 function PullRequests() {
-  const [repository, setRepository] = useState("ahnanhya/CodeLens");
+  const [repository, setRepository] = useState("ahnanhya/CodeInsight");
   const [prNumber, setPrNumber] = useState("1");
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);

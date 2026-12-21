@@ -29,7 +29,7 @@ public class GitHubService {
 
     // Kept for compatibility with the existing manual analysis endpoint.
     public List<Map<String, Object>> getPullRequests() {
-        return getPullRequests("ahnanhya", "CodeLens");
+        return getPullRequests("ahnanhya", "CodeInsight");
     }
 
     public List<Map<String, Object>> getPullRequests(String owner, String repo) {
@@ -42,7 +42,7 @@ public class GitHubService {
 
     // Kept for compatibility with the existing manual analysis endpoint.
     public List<Map<String, Object>> getPullRequestFiles(int pullRequestNumber) {
-        return getPullRequestFiles("ahnanhya", "CodeLens", pullRequestNumber);
+        return getPullRequestFiles("ahnanhya", "CodeInsight", pullRequestNumber);
     }
 
     public List<Map<String, Object>> getPullRequestFiles(

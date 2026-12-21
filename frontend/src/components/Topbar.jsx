@@ -8,7 +8,6 @@ import {
   CircleUserRound,
   Sun,
   Moon,
-  PanelLeftOpen,
   LogOut,
   Settings,
   UserRound,
@@ -27,12 +26,7 @@ const pageTitles = {
   "/settings": "Settings",
 };
 
-function Topbar({
-  theme,
-  onToggleTheme,
-  sidebarCollapsed,
-  onToggleSidebar
-}) {
+function Topbar({ theme, onToggleTheme }) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -65,17 +59,6 @@ function Topbar({
   return (
     <header className="topbar">
       <div className="topbar-left">
-        {sidebarCollapsed && (
-          <button
-            className="icon-button sidebar-expand-button"
-            onClick={onToggleSidebar}
-            title="Expand sidebar"
-            aria-label="Expand sidebar"
-          >
-            <PanelLeftOpen size={20} />
-          </button>
-        )}
-
         <div>
           <span className="breadcrumb">Workspace /</span>
           <h1>{title}</h1>

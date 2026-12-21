@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -7,9 +8,6 @@ import {
   Sparkles,
   ChartNoAxesCombined,
   Code2,
-  ShieldCheck,
-  PanelLeftClose,
-  PanelLeftOpen,
   FolderGit2,
   Users
 } from "lucide-react";
@@ -24,15 +22,30 @@ const menuItems = [
   { name: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },
 ];
 
-function Sidebar({ collapsed, onToggle }) {
+function Sidebar({ collapsed }) {
+  const [hovered, setHovered] = useState(false);
+  const minimized = collapsed && !hovered;
+
   return (
-    <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
+    <aside
+      className={`sidebar ${collapsed ? "collapsed" : ""} ${
+        collapsed && hovered ? "hover-expanded" : ""
+      }`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setHovered(false);
+        }
+      }}
+    >
       <div className="brand">
         <div className="brand-icon">
           <Code2 size={25} />
         </div>
 
-        {!collapsed && (
+        {!minimized && (
           <div>
             <h2>CodeInsight</h2>
             <span>AI Project Analyser</span>
@@ -40,20 +53,7 @@ function Sidebar({ collapsed, onToggle }) {
         )}
       </div>
 
-      <button
-        className="sidebar-toggle"
-        onClick={onToggle}
-        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-      >
-        {collapsed
-          ? <PanelLeftOpen size={19} />
-          : <PanelLeftClose size={19} />
-        }
-        {!collapsed && <span>Collapse menu</span>}
-      </button>
-
-      {!collapsed && (
+      {!minimized && (
         <div className="sidebar-section-label">WORKSPACE</div>
       )}
 
@@ -66,30 +66,20 @@ function Sidebar({ collapsed, onToggle }) {
               key={item.path}
               to={item.path}
               end={item.path === "/"}
-              title={collapsed ? item.name : ""}
+              title={minimized ? item.name : ""}
               className={({ isActive }) =>
                 `nav-link ${isActive ? "active" : ""}`
               }
             >
               <Icon size={19} />
-              {!collapsed && <span>{item.name}</span>}
+              {!minimized && <span>{item.name}</span>}
             </NavLink>
           );
         })}
       </nav>
 
       <div className="sidebar-bottom">
-        <div className="sidebar-status">
-          <ShieldCheck size={20} />
-          {!collapsed && (
-            <div>
-              <strong>CodeInsight AI</strong>
-              <span>Monitoring workspace</span>
-            </div>
-          )}
-        </div>
-
-        {!collapsed && <p>© 2026 CodeInsight</p>}
+        {!minimized && <p>© 2026 CodeInsight</p>}
       </div>
     </aside>
   );

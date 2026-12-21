@@ -11,21 +11,6 @@
   gap: 16px;
 }
 
-.repositories-eyebrow {
-  margin: 0 0 7px;
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-}
-
-.repositories-heading h1 {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 28px;
-}
-
-.repositories-subtitle,
 .repository-card-title p,
 .repository-list-heading p {
   margin: 7px 0 0;
@@ -33,7 +18,6 @@
   font-size: 13px;
 }
 
-.repositories-refresh,
 .repository-remove-button {
   display: inline-flex;
   align-items: center;
@@ -43,11 +27,6 @@
   background: var(--surface);
   color: var(--text-secondary);
   cursor: pointer;
-}
-
-.repositories-refresh {
-  width: 40px;
-  height: 40px;
 }
 
 .repositories-refresh:disabled {
@@ -63,6 +42,14 @@
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.repositories-page > .repository-connect-card {
+  margin-top: 0;
+}
+
+.repositories-page > .repository-list-section {
+  margin-top: 20px;
 }
 
 .repository-card-title {

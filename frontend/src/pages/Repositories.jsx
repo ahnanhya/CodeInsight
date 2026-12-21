@@ -13,12 +13,22 @@ import api from "../services/api";
 import "./Repositories.css";
 
 function getErrorMessage(error) {
-  return (
+  const responseMessage =
     error?.response?.data?.message ||
     error?.response?.data?.error ||
-    error?.response?.data?.detail ||
-    "Something went wrong. Please try again."
-  );
+    error?.response?.data?.detail;
+
+  if (responseMessage) return responseMessage;
+
+  if ([401, 403].includes(error?.response?.status)) {
+    return "Your session cannot access the backend. Sign out and sign back in, then try again.";
+  }
+
+  if (error?.code === "ERR_NETWORK") {
+    return "Could not reach the backend. Make sure the CodeInsight server is running.";
+  }
+
+  return error?.message || "Something went wrong. Please try again.";
 }
 
 function formatConnectedDate(value) {
@@ -115,24 +125,25 @@ export default function Repositories() {
   }
 
   return (
-    <main className="repositories-page">
-      <div className="repositories-heading">
+    <div className="page-content repositories-page">
+      <div className="welcome-row repositories-heading">
         <div>
-          <p className="repositories-eyebrow">GITHUB WORKSPACE</p>
-          <h1>Repositories</h1>
-          <p className="repositories-subtitle">
+          <p className="eyebrow">GITHUB WORKSPACE</p>
+          <h2>Repositories</h2>
+          <p className="muted">
             Connect GitHub repositories to monitor development and code quality in CodeInsight.
           </p>
         </div>
         <button
-          className="repositories-refresh"
+          className="secondary-button repositories-refresh"
           type="button"
           onClick={loadRepositories}
           disabled={loading}
           aria-label="Refresh repositories"
           title="Refresh repositories"
         >
-          <RefreshCw size={17} />
+          <RefreshCw size={16} />
+          Refresh
         </button>
       </div>
 
@@ -277,40 +288,40 @@ export default function Repositories() {
                         id={detailsId}
                         hidden={!isExpanded}
                       >
-                          <div className="repository-detail">
-                            <span>Owner</span>
-                            <strong>{repo.owner || "Not available"}</strong>
-                          </div>
-                          <div className="repository-detail">
-                            <span>Default branch</span>
-                            <strong>
-                              {repo.defaultBranch || "Not available"}
-                            </strong>
-                          </div>
-                          <div className="repository-detail">
-                            <span>Visibility</span>
-                            <strong>{repo.visibility || "Not available"}</strong>
-                          </div>
-                          <div className="repository-detail">
-                            <span>Stars</span>
-                            <strong>{repo.stargazersCount ?? 0}</strong>
-                          </div>
-                          <div className="repository-detail">
-                            <span>Connected</span>
-                            <strong>
-                              {formatConnectedDate(repo.connectedAt)}
-                            </strong>
-                          </div>
-                          {repo.htmlUrl && (
-                            <a
-                              className="repository-github-link"
-                              href={repo.htmlUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Open on GitHub <ExternalLink size={13} />
-                            </a>
-                          )}
+                        <div className="repository-detail">
+                          <span>Owner</span>
+                          <strong>{repo.owner || "Not available"}</strong>
+                        </div>
+                        <div className="repository-detail">
+                          <span>Default branch</span>
+                          <strong>
+                            {repo.defaultBranch || "Not available"}
+                          </strong>
+                        </div>
+                        <div className="repository-detail">
+                          <span>Visibility</span>
+                          <strong>{repo.visibility || "Not available"}</strong>
+                        </div>
+                        <div className="repository-detail">
+                          <span>Stars</span>
+                          <strong>{repo.stargazersCount ?? 0}</strong>
+                        </div>
+                        <div className="repository-detail">
+                          <span>Connected</span>
+                          <strong>
+                            {formatConnectedDate(repo.connectedAt)}
+                          </strong>
+                        </div>
+                        {repo.htmlUrl && (
+                          <a
+                            className="repository-github-link"
+                            href={repo.htmlUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Open on GitHub <ExternalLink size={13} />
+                          </a>
+                        )}
                       </div>
                     </article>
                   );
@@ -325,6 +336,6 @@ export default function Repositories() {
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }
