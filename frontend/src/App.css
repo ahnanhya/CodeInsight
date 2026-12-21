@@ -578,6 +578,33 @@ td {
   margin-top: 15px;
 }
 
+.finding-occurrences {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color, #292e40);
+  color: var(--text-secondary, #858ca2);
+}
+
+.finding-occurrences summary {
+  width: fit-content;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.finding-occurrence-details {
+  display: grid;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.finding-occurrence-details p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
 .recommendation-preview {
   background: #1c2130;
   border-left: 3px solid #9279ff;

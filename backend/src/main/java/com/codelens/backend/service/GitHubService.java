@@ -1,6 +1,8 @@
 package com.codelens.backend.service;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -92,24 +94,72 @@ public class GitHubService {
         return new String(decodedBytes, java.nio.charset.StandardCharsets.UTF_8);
     }
 
+    /**
+     * Returns every branch, not just the first 100 returned by GitHub.
+     * GitHub allows at most 100 results per page.
+     */
     public List<Map<String, Object>> getBranches(String owner, String repo) {
-        return restClient.get()
-                .uri("/repos/{owner}/{repo}/branches?per_page=100",
-                        owner, repo)
-                .retrieve()
-                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
-                });
+        return getAllPages("/repos/{owner}/{repo}/branches", owner, repo);
     }
 
+    /**
+     * Returns the complete commit history for the requested branch.
+     * The polling monitor relies on this method to avoid silently missing
+     * commits after GitHub's first 100 results.
+     */
     public List<Map<String, Object>> getBranchCommits(
             String owner, String repo, String branch) {
+        return getAllPages(
+                "/repos/{owner}/{repo}/commits?sha={branch}",
+                owner, repo, branch
+        );
+    }
 
-        return restClient.get()
-                .uri("/repos/{owner}/{repo}/commits?sha={branch}&per_page=100",
-                        owner, repo, branch)
-                .retrieve()
-                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
-                });
+    /**
+     * Fetches a GitHub list endpoint page by page until the final page.
+     * The endpoint must return a JSON array of objects and may contain
+     * existing query parameters. URI variables are kept separate from the
+     * page number so owner, repository and branch values are safely encoded
+     * by Spring's URI-template handling.
+     */
+    private List<Map<String, Object>> getAllPages(
+            String endpoint, Object... uriVariables) {
+
+        final int pageSize = 100;
+        final String separator = endpoint.contains("?") ? "&" : "?";
+        final String paginatedEndpoint = endpoint
+                + separator + "per_page={pageSize}&page={page}";
+
+        List<Map<String, Object>> allResults = new ArrayList<>();
+        int page = 1;
+
+        while (true) {
+            Object[] variables = Arrays.copyOf(
+                    uriVariables, uriVariables.length + 2
+            );
+            variables[uriVariables.length] = pageSize;
+            variables[uriVariables.length + 1] = page;
+
+            List<Map<String, Object>> pageResults = restClient.get()
+                    .uri(paginatedEndpoint, variables)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
+                    });
+
+            if (pageResults == null || pageResults.isEmpty()) {
+                break;
+            }
+
+            allResults.addAll(pageResults);
+
+            if (pageResults.size() < pageSize) {
+                break;
+            }
+
+            page++;
+        }
+
+        return allResults;
     }
 
 }

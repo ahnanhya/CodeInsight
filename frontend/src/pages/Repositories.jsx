@@ -221,9 +221,6 @@ export default function Repositories() {
                   aria-label="Search connected repositories"
                 />
               </label>
-              <span className="repository-result-count">
-                Showing {filteredRepositories.length} of {repositories.length}
-              </span>
             </div>
             {filteredRepositories.length > 0 ? (
               <div className="repository-list">

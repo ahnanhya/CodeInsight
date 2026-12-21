@@ -200,12 +200,6 @@
   color: var(--text-secondary);
 }
 
-.repository-result-count {
-  color: var(--text-secondary);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
 .repository-list {
   display: grid;
   gap: 11px;

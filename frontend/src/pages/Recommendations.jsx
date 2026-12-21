@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Sparkles, RefreshCw } from "lucide-react";
 import { getAllFindings } from "../services/api";
+import { groupFindings } from "../utils/findingGroups";
 
 function Recommendations() {
   const [findings, setFindings] = useState([]);
@@ -28,6 +29,8 @@ function Recommendations() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadRecommendations();
   }, []);
+
+  const groupedFindings = groupFindings(findings);
 
   return (
     <div className="page-content">
@@ -60,12 +63,12 @@ function Recommendations() {
 
       {loading ? (
         <div className="empty-state">Loading recommendations...</div>
-      ) : findings.length === 0 ? (
+      ) : groupedFindings.length === 0 ? (
         <div className="empty-state">No AI recommendations available yet.</div>
       ) : (
         <div className="recommendation-list">
-          {findings.map((finding) => (
-            <article className="recommendation-card" key={finding.id}>
+          {groupedFindings.map((finding) => (
+            <article className="recommendation-card" key={finding.groupKey}>
               <div className="recommendation-heading">
                 <div>
                   <span className="issue-type">{finding.issueType}</span>
@@ -89,9 +92,40 @@ function Recommendations() {
                 <p>{finding.aiRecommendation}</p>
               </div>
 
-              <span className="line-label">
-                Line number: {finding.lineNumber ?? "—"}
-              </span>
+              <div className="finding-meta">
+                {finding.repositoryName && (
+                  <span>Repository: {finding.repositoryName}</span>
+                )}
+                <span>
+                  {finding.occurrenceCount} occurrence
+                  {finding.occurrenceCount === 1 ? "" : "s"}
+                </span>
+                {finding.pullRequestNumbers.length > 0 && (
+                  <span>
+                    Across {finding.pullRequestNumbers.length} pull request
+                    {finding.pullRequestNumbers.length === 1 ? "" : "s"}
+                  </span>
+                )}
+              </div>
+              {(finding.lineNumbers.length > 0 ||
+                finding.pullRequestNumbers.length > 0) && (
+                <details className="finding-occurrences">
+                  <summary>View locations and pull requests</summary>
+                  <div className="finding-occurrence-details">
+                    {finding.lineNumbers.length > 0 && (
+                      <p>Lines: {finding.lineNumbers.join(", ")}</p>
+                    )}
+                    {finding.pullRequestNumbers.length > 0 && (
+                      <p>
+                        Pull requests:{" "}
+                        {finding.pullRequestNumbers
+                          .map((number) => `#${number}`)
+                          .join(", ")}
+                      </p>
+                    )}
+                  </div>
+                </details>
+              )}
             </article>
           ))}
         </div>

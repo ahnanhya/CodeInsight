@@ -7,6 +7,25 @@ import {
   analyzePullRequest,
 } from "../services/api";
 
+function getAnalysisErrorMessage(error) {
+  const responseMessage =
+    error?.response?.data?.message ||
+    error?.response?.data?.detail ||
+    error?.response?.data?.error;
+
+  if (responseMessage) return responseMessage;
+
+  if ([401, 403].includes(error?.response?.status)) {
+    return "Your CodeInsight session was denied by the backend. Sign out and sign back in, then try again.";
+  }
+
+  if (error?.code === "ERR_NETWORK") {
+    return "Could not reach the backend. Make sure the CodeInsight server is running.";
+  }
+
+  return error?.message || "Pull Request analysis failed.";
+}
+
 function PullRequests() {
   const [repository, setRepository] = useState("ahnanhya/CodeInsight");
   const [prNumber, setPrNumber] = useState("1");
@@ -14,6 +33,16 @@ function PullRequests() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const recentReviews = [...reviews]
+    .sort((a, b) => {
+      const aCreatedAt = Date.parse(a.createdAt || "");
+      const bCreatedAt = Date.parse(b.createdAt || "");
+      const aTimestamp = Number.isFinite(aCreatedAt) ? aCreatedAt : 0;
+      const bTimestamp = Number.isFinite(bCreatedAt) ? bCreatedAt : 0;
+
+      return bTimestamp - aTimestamp || Number(b.id || 0) - Number(a.id || 0);
+    })
+    .slice(0, 10);
 
   const loadReviews = async () => {
     try {
@@ -58,11 +87,7 @@ function PullRequests() {
       setMessage(`Pull Request #${prNumber} analysis completed successfully.`);
       await loadReviews();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        err.message ||
-        "Pull Request analysis failed."
-      );
+      setError(getAnalysisErrorMessage(err));
       console.error(err);
     } finally {
       setLoading(false);
@@ -126,7 +151,7 @@ function PullRequests() {
       <div className="section-heading">
         <div>
           <h2>Review History</h2>
-          <p className="muted">Previously created code reviews.</p>
+          <p className="muted">Latest 10 analyses, newest first.</p>
         </div>
       </div>
 
@@ -143,7 +168,7 @@ function PullRequests() {
               </tr>
             </thead>
             <tbody>
-              {reviews.map((review) => (
+              {recentReviews.map((review) => (
                 <tr key={review.id}>
                   <td className="repo-name">{review.repositoryName}</td>
                   <td>#{review.pullRequestNumber}</td>
@@ -163,7 +188,7 @@ function PullRequests() {
                 </tr>
               ))}
 
-              {reviews.length === 0 && (
+              {recentReviews.length === 0 && (
                 <tr><td colSpan="5" className="empty-state">No reviews available.</td></tr>
               )}
             </tbody>

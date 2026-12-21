@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Bug, RefreshCw, Search } from "lucide-react";
 import { getAllFindings } from "../services/api";
+import { groupFindings } from "../utils/findingGroups";
 
 function Findings() {
   const [findings, setFindings] = useState([]);
@@ -30,8 +31,10 @@ function Findings() {
     loadFindings();
   }, []);
 
-  const filteredFindings = findings.filter((finding) => {
+  const groupedFindings = groupFindings(findings);
+  const filteredFindings = groupedFindings.filter((finding) => {
     const text = [
+      finding.repositoryName,
       finding.issueType,
       finding.description,
       finding.fileName,
@@ -44,6 +47,10 @@ function Findings() {
 
     return matchesSearch && matchesSeverity;
   });
+  const occurrenceCount = filteredFindings.reduce(
+    (total, finding) => total + finding.occurrenceCount,
+    0
+  );
 
   return (
     <div className="page-content">
@@ -52,7 +59,7 @@ function Findings() {
           <p className="eyebrow">STATIC CODE ANALYSIS</p>
           <h2>Code Findings</h2>
           <p className="muted">
-            Explore issues identified in Java source code.
+            Repeated issues are grouped by repository and file. Expand a finding to view affected lines and pull requests.
           </p>
         </div>
 
@@ -66,7 +73,7 @@ function Findings() {
         <div className="search-input">
           <Search size={18} />
           <input
-            placeholder="Search issue, file or description..."
+            placeholder="Search issue, repository, file or description..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -88,7 +95,10 @@ function Findings() {
       <div className="findings-summary">
         <Bug size={19} />
         <span>
-          <strong>{filteredFindings.length}</strong> findings displayed
+          <strong>{filteredFindings.length}</strong> unique issue
+          {filteredFindings.length === 1 ? "" : "s"}
+          {" · "}
+          {occurrenceCount} occurrence{occurrenceCount === 1 ? "" : "s"}
         </span>
       </div>
 
@@ -99,7 +109,7 @@ function Findings() {
       ) : (
         <div className="finding-list">
           {filteredFindings.map((finding) => (
-            <article className="finding-card" key={finding.id}>
+            <article className="finding-card" key={finding.groupKey}>
               <div className="finding-top">
                 <div>
                   <span className="issue-type">
@@ -119,10 +129,42 @@ function Findings() {
               </div>
 
               <div className="finding-meta">
+                {finding.repositoryName && (
+                  <span>Repository: {finding.repositoryName}</span>
+                )}
                 <span>File: {finding.fileName || "—"}</span>
-                <span>Line: {finding.lineNumber ?? "—"}</span>
-                <span>Finding ID: {finding.id}</span>
+                <span>
+                  {finding.occurrenceCount} occurrence
+                  {finding.occurrenceCount === 1 ? "" : "s"}
+                </span>
+                {finding.pullRequestNumbers.length > 0 && (
+                  <span>
+                    Across {finding.pullRequestNumbers.length} pull request
+                    {finding.pullRequestNumbers.length === 1 ? "" : "s"}
+                  </span>
+                )}
               </div>
+              {(finding.lineNumbers.length > 0 ||
+                finding.pullRequestNumbers.length > 0) && (
+                <details className="finding-occurrences">
+                  <summary>View locations and pull requests</summary>
+                  <div className="finding-occurrence-details">
+                    {finding.lineNumbers.length > 0 && (
+                      <p>
+                        Lines: {finding.lineNumbers.join(", ")}
+                      </p>
+                    )}
+                    {finding.pullRequestNumbers.length > 0 && (
+                      <p>
+                        Pull requests:{" "}
+                        {finding.pullRequestNumbers
+                          .map((number) => `#${number}`)
+                          .join(", ")}
+                      </p>
+                    )}
+                  </div>
+                </details>
+              )}
             </article>
           ))}
         </div>
