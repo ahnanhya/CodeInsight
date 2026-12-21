@@ -42,7 +42,7 @@ export default function TeamQuality() {
       <div><p className="eyebrow">DEVELOPMENT INTELLIGENCE</p><h2>Team Quality</h2><p className="muted">Understand how every push affects the health of your Java project.</p></div>
       <div className="team-quality-actions">
         <select aria-label="Filter repository" value={repository} onChange={handleRepository}>
-          <option value="">All connected repositories</option>
+          <option value="" disabled hidden>Repositories</option>
           {repositories.map(repo => <option key={repo.id} value={repo.fullName}>{repo.fullName}</option>)}
         </select>
         <button className="secondary-button" onClick={() => load(repository)} disabled={loading}><RefreshCw size={16}/> Refresh</button>

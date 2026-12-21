@@ -36,7 +36,8 @@ public class GitHubService {
         return restClient.get()
                 .uri("/repos/{owner}/{repo}/pulls?state=open&per_page=100", owner, repo)
                 .retrieve()
-                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
+                });
     }
 
     // Kept for compatibility with the existing manual analysis endpoint.
@@ -50,21 +51,24 @@ public class GitHubService {
                 .uri("/repos/{owner}/{repo}/pulls/{number}/files?per_page=100",
                         owner, repo, pullRequestNumber)
                 .retrieve()
-                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
+                });
     }
 
     public Map<String, Object> getCommitDetails(String owner, String repo, String sha) {
         return restClient.get()
                 .uri("/repos/{owner}/{repo}/commits/{sha}", owner, repo, sha)
                 .retrieve()
-                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {
+                });
     }
 
     public String getFileContent(String owner, String repo, String path, String ref) {
         Map<String, Object> response = restClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/repos/{owner}/{repo}/contents/")
                         .path(path).queryParam("ref", ref).build(owner, repo))
-                .retrieve().body(new ParameterizedTypeReference<Map<String, Object>>() {});
+                .retrieve().body(new ParameterizedTypeReference<Map<String, Object>>() {
+                });
         if (response == null || response.get("content") == null) {
             throw new IllegalStateException("GitHub did not return file content for " + path);
         }
@@ -76,7 +80,8 @@ public class GitHubService {
         Map<String, Object> response = restClient.get()
                 .uri(URI.create(contentsUrl))
                 .retrieve()
-                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {
+                });
 
         if (response == null || response.get("content") == null) {
             throw new IllegalStateException("GitHub file content was not returned.");
@@ -86,4 +91,25 @@ public class GitHubService {
                 .decode((String) response.get("content"));
         return new String(decodedBytes, java.nio.charset.StandardCharsets.UTF_8);
     }
+
+    public List<Map<String, Object>> getBranches(String owner, String repo) {
+        return restClient.get()
+                .uri("/repos/{owner}/{repo}/branches?per_page=100",
+                        owner, repo)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
+                });
+    }
+
+    public List<Map<String, Object>> getBranchCommits(
+            String owner, String repo, String branch) {
+
+        return restClient.get()
+                .uri("/repos/{owner}/{repo}/commits?sha={branch}&per_page=100",
+                        owner, repo, branch)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
+                });
+    }
+
 }

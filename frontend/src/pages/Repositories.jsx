@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, FolderGit2, Plus, RefreshCw, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  FolderGit2,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+} from "lucide-react";
 import api from "../services/api";
 import "./Repositories.css";
 
@@ -12,15 +21,32 @@ function getErrorMessage(error) {
   );
 }
 
+function formatConnectedDate(value) {
+  if (!value) return "Not available";
+  const connectedDate = new Date(value);
+  return Number.isNaN(connectedDate.getTime())
+    ? "Not available"
+    : connectedDate.toLocaleDateString();
+}
+
 export default function Repositories() {
   const [owner, setOwner] = useState("");
   const [repoName, setRepoName] = useState("");
   const [repositories, setRepositories] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedRepositoryId, setExpandedRepositoryId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [pageError, setPageError] = useState("");
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const filteredRepositories = repositories.filter((repo) =>
+    [repo.fullName, repo.description, repo.defaultBranch, repo.visibility]
+      .filter(Boolean)
+      .some((value) => value.toLowerCase().includes(normalizedSearchQuery))
+  );
 
   const loadRepositories = useCallback(async () => {
     setLoading(true);
@@ -59,6 +85,7 @@ export default function Repositories() {
         response.data,
         ...current.filter((item) => item.id !== response.data.id),
       ]);
+      setExpandedRepositoryId(response.data.id);
       setOwner("");
       setRepoName("");
       setSuccess("Repository connected successfully.");
@@ -78,6 +105,9 @@ export default function Repositories() {
     try {
       await api.delete(`/repositories/${id}`);
       setRepositories((current) => current.filter((item) => item.id !== id));
+      setExpandedRepositoryId((current) =>
+        current === id ? null : current
+      );
       setSuccess(`${fullName} was removed from CodeInsight.`);
     } catch (error) {
       setPageError(getErrorMessage(error));
@@ -168,35 +198,131 @@ export default function Repositories() {
             <p>Add a GitHub repository above to get started.</p>
           </div>
         ) : (
-          <div className="repository-list">
-            {repositories.map((repo) => (
-              <article className="repository-item" key={repo.id}>
-                <div className="repository-item-main">
-                  <span className="repository-icon"><FolderGit2 size={19} /></span>
-                  <div className="repository-item-copy">
-                    <a href={repo.htmlUrl} target="_blank" rel="noreferrer">
-                      {repo.fullName} <ExternalLink size={13} />
-                    </a>
-                    <p>{repo.description || "No description provided."}</p>
-                    <div className="repository-meta">
-                      <span>{repo.visibility || "repository"}</span>
-                      <span>Default branch: {repo.defaultBranch || "Not available"}</span>
-                      <span>★ {repo.stargazersCount ?? 0}</span>
-                    </div>
-                  </div>
-                </div>
-                <button
-                  className="repository-remove-button"
-                  type="button"
-                  onClick={() => handleRemove(repo.id, repo.fullName)}
-                  aria-label={`Remove ${repo.fullName}`}
-                  title="Remove repository"
-                >
-                  <Trash2 size={17} />
-                </button>
-              </article>
-            ))}
-          </div>
+          <>
+            <div className="repository-browser-toolbar">
+              <label className="repository-search">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search connected repositories"
+                  aria-label="Search connected repositories"
+                />
+              </label>
+              <span className="repository-result-count">
+                Showing {filteredRepositories.length} of {repositories.length}
+              </span>
+            </div>
+            {filteredRepositories.length > 0 ? (
+              <div className="repository-list">
+                {filteredRepositories.map((repo) => {
+                  const isExpanded = expandedRepositoryId === repo.id;
+                  const detailsId = `repository-details-${repo.id}`;
+
+                  return (
+                    <article className="repository-item" key={repo.id}>
+                      <div className="repository-item-top">
+                        <button
+                          className="repository-item-main"
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-controls={detailsId}
+                          onClick={() =>
+                            setExpandedRepositoryId(
+                              isExpanded ? null : repo.id
+                            )
+                          }
+                        >
+                          <span className="repository-icon">
+                            <FolderGit2 size={19} />
+                          </span>
+                          <span className="repository-item-copy">
+                            <span className="repository-item-name">
+                              {repo.fullName}
+                            </span>
+                            <span className="repository-item-summary">
+                              {repo.description || "No description provided."}
+                            </span>
+                            <span className="repository-meta">
+                              <span>{repo.visibility || "repository"}</span>
+                              <span>★ {repo.stargazersCount ?? 0}</span>
+                            </span>
+                          </span>
+                          <span
+                            className="repository-expand-icon"
+                            aria-hidden="true"
+                          >
+                            {isExpanded ? (
+                              <ChevronUp size={18} />
+                            ) : (
+                              <ChevronDown size={18} />
+                            )}
+                          </span>
+                        </button>
+                        <button
+                          className="repository-remove-button"
+                          type="button"
+                          onClick={() =>
+                            handleRemove(repo.id, repo.fullName)
+                          }
+                          aria-label={`Remove ${repo.fullName}`}
+                          title="Remove repository"
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </div>
+                      <div
+                        className="repository-details"
+                        id={detailsId}
+                        hidden={!isExpanded}
+                      >
+                          <div className="repository-detail">
+                            <span>Owner</span>
+                            <strong>{repo.owner || "Not available"}</strong>
+                          </div>
+                          <div className="repository-detail">
+                            <span>Default branch</span>
+                            <strong>
+                              {repo.defaultBranch || "Not available"}
+                            </strong>
+                          </div>
+                          <div className="repository-detail">
+                            <span>Visibility</span>
+                            <strong>{repo.visibility || "Not available"}</strong>
+                          </div>
+                          <div className="repository-detail">
+                            <span>Stars</span>
+                            <strong>{repo.stargazersCount ?? 0}</strong>
+                          </div>
+                          <div className="repository-detail">
+                            <span>Connected</span>
+                            <strong>
+                              {formatConnectedDate(repo.connectedAt)}
+                            </strong>
+                          </div>
+                          {repo.htmlUrl && (
+                            <a
+                              className="repository-github-link"
+                              href={repo.htmlUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Open on GitHub <ExternalLink size={13} />
+                            </a>
+                          )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="repository-empty-state">
+                <Search size={24} />
+                <p>No connected repositories match “{searchQuery}”.</p>
+              </div>
+            )}
+          </>
         )}
       </section>
     </main>
