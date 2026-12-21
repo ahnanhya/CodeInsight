@@ -30,23 +30,15 @@ public class GitHubPullRequestMonitor {
     }
 
     @Scheduled(fixedDelayString = "${codelens.monitor.interval-ms:60000}",
-               initialDelayString = "${codelens.monitor.initial-delay-ms:15000}")
+            initialDelayString = "${codelens.monitor.initial-delay-ms:15000}")
     public void monitorPullRequests() {
-        List<ConnectedRepository> repositories = connectedRepositoryRepository.findAll();
-
-        for (ConnectedRepository repository : repositories) {
-            try {
-                inspectRepository(repository);
-            } catch (Exception error) {
-                System.err.println("CodeLens PR monitor failed for "
-                        + repository.getFullName() + ": " + error.getMessage());
-            }
-        }
+        // Automatic PR analysis temporarily disabled.
+        return;
     }
-
+    
     private void inspectRepository(ConnectedRepository repository) {
-        List<Map<String, Object>> pullRequests =
-                analysisService.getOpenPullRequests(repository.getOwner(), repository.getRepoName());
+        List<Map<String, Object>> pullRequests
+                = analysisService.getOpenPullRequests(repository.getOwner(), repository.getRepoName());
 
         for (Map<String, Object> pullRequest : pullRequests) {
             Object numberValue = pullRequest.get("number");
@@ -66,8 +58,8 @@ public class GitHubPullRequestMonitor {
 
             String sha = (String) shaObject;
             String fullName = repository.getFullName();
-            Optional<CodeReview> existing =
-                    codeReviewRepository.findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDescIdDesc(
+            Optional<CodeReview> existing
+                    = codeReviewRepository.findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDescIdDesc(
                             fullName, number);
 
             if (existing.isPresent() && sha.equals(existing.get().getHeadSha())
