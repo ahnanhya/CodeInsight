@@ -53,6 +53,25 @@ public class GitHubService {
                 .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
     }
 
+    public Map<String, Object> getCommitDetails(String owner, String repo, String sha) {
+        return restClient.get()
+                .uri("/repos/{owner}/{repo}/commits/{sha}", owner, repo, sha)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    public String getFileContent(String owner, String repo, String path, String ref) {
+        Map<String, Object> response = restClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/repos/{owner}/{repo}/contents/")
+                        .path(path).queryParam("ref", ref).build(owner, repo))
+                .retrieve().body(new ParameterizedTypeReference<Map<String, Object>>() {});
+        if (response == null || response.get("content") == null) {
+            throw new IllegalStateException("GitHub did not return file content for " + path);
+        }
+        byte[] decoded = java.util.Base64.getMimeDecoder().decode((String) response.get("content"));
+        return new String(decoded, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
     public String getFileContent(String contentsUrl) {
         Map<String, Object> response = restClient.get()
                 .uri(URI.create(contentsUrl))

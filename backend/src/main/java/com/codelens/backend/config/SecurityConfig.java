@@ -62,6 +62,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                     .requestMatchers("/api/auth/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/git-activity/webhook").permitAll()
                     .anyRequest().authenticated())
             .addFilterBefore(
                     jwtAuthenticationFilter,

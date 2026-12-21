@@ -10,13 +10,15 @@ import {
   ShieldCheck,
   PanelLeftClose,
   PanelLeftOpen,
-  FolderGit2
+  FolderGit2,
+  Users
 } from "lucide-react";
 
 const menuItems = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },
   { name: "Pull Requests", path: "/pull-requests", icon: GitPullRequest },
   { name: "Repositories", path: "/repositories", icon: FolderGit2 },
+  { name: "Team Quality", path: "/team-quality", icon: Users },
   { name: "Code Findings", path: "/findings", icon: Bug },
   { name: "AI Recommendations", path: "/recommendations", icon: Sparkles },
   { name: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },
@@ -32,8 +34,8 @@ function Sidebar({ collapsed, onToggle }) {
 
         {!collapsed && (
           <div>
-            <h2>CodeLens</h2>
-            <span>AI Code Intelligence</span>
+            <h2>CodeInsight</h2>
+            <span>AI Project Analyser</span>
           </div>
         )}
       </div>
@@ -81,13 +83,13 @@ function Sidebar({ collapsed, onToggle }) {
           <ShieldCheck size={20} />
           {!collapsed && (
             <div>
-              <strong>CodeLens AI</strong>
+              <strong>CodeInsight AI</strong>
               <span>Monitoring workspace</span>
             </div>
           )}
         </div>
 
-        {!collapsed && <p>© 2026 CodeLens</p>}
+        {!collapsed && <p>© 2026 CodeInsight</p>}
       </div>
     </aside>
   );

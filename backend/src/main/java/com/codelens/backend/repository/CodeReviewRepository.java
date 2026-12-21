@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+
 import com.codelens.backend.entity.CodeReview;
 
 public interface CodeReviewRepository extends JpaRepository<CodeReview, Long> {
@@ -16,9 +17,9 @@ public interface CodeReviewRepository extends JpaRepository<CodeReview, Long> {
     Optional<CodeReview> findFirstByRepositoryNameIgnoreCaseAndPullRequestNumber(
             String repositoryName, Integer pullRequestNumber);
 
-    List<CodeReview> findAllByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDesc(
+    List<CodeReview> findAllByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDescIdDesc(
             String repositoryName, Integer pullRequestNumber);
 
-    Optional<CodeReview> findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDesc(
+    Optional<CodeReview> findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDescIdDesc(
             String repositoryName, Integer pullRequestNumber);
 }

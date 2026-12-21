@@ -207,8 +207,8 @@ function AIChatWidget() {
         <button
           className="ai-float-button"
           onClick={() => setIsOpen(true)}
-          aria-label="Open CodeLens AI Assistant"
-          title="Chat with CodeLens AI"
+          aria-label="Open CodeInsight AI Assistant"
+          title="Chat with CodeInsight AI"
         >
           <Bot size={25} />
 
@@ -231,7 +231,7 @@ function AIChatWidget() {
               </div>
 
               <div>
-                <h3>CodeLens AI</h3>
+                <h3>CodeInsight AI</h3>
 
                 <span>
                   <i className="ai-online-dot"></i>
@@ -342,7 +342,7 @@ function AIChatWidget() {
                   <Sparkles size={25} />
                 </div>
 
-                <h2>Hey! I'm CodeLens AI.</h2>
+                <h2>Hey! I'm CodeInsight AI.</h2>
 
                 <p>
                   Ask me anything. I can help with programming,
@@ -430,7 +430,7 @@ function AIChatWidget() {
               onChange={(event) =>
                 setInput(event.target.value)
               }
-              placeholder="Ask CodeLens AI anything..."
+              placeholder="Ask CodeInsight AI anything..."
               rows={1}
               disabled={loading}
               onKeyDown={(event) => {

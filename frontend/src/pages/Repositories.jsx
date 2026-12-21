@@ -70,7 +70,7 @@ export default function Repositories() {
   }
 
   async function handleRemove(id, fullName) {
-    const confirmed = window.confirm(`Remove ${fullName} from CodeLens?`);
+    const confirmed = window.confirm(`Remove ${fullName} from CodeInsight?`);
     if (!confirmed) return;
 
     setPageError("");
@@ -78,7 +78,7 @@ export default function Repositories() {
     try {
       await api.delete(`/repositories/${id}`);
       setRepositories((current) => current.filter((item) => item.id !== id));
-      setSuccess(`${fullName} was removed from CodeLens.`);
+      setSuccess(`${fullName} was removed from CodeInsight.`);
     } catch (error) {
       setPageError(getErrorMessage(error));
     }
@@ -91,7 +91,7 @@ export default function Repositories() {
           <p className="repositories-eyebrow">GITHUB WORKSPACE</p>
           <h1>Repositories</h1>
           <p className="repositories-subtitle">
-            Connect GitHub repositories to manage them in CodeLens.
+            Connect GitHub repositories to monitor development and code quality in CodeInsight.
           </p>
         </div>
         <button

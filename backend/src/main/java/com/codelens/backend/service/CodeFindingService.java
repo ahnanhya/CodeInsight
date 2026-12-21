@@ -1,8 +1,10 @@
 package com.codelens.backend.service;
 
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.codelens.backend.entity.CodeFinding;
 import com.codelens.backend.repository.CodeFindingRepository;
 
@@ -24,11 +26,13 @@ public class CodeFindingService {
     }
 
     public CodeFinding saveFinding(CodeFinding codeFinding) {
-        if (findingExists(codeFinding)) return null;
+        if (findingExists(codeFinding)) {
+            return null;
+        }
         return codeFindingRepository.save(codeFinding);
     }
 
-    /** Atomically replaces all findings for one review after a successful analysis. */
+    /** Replaces findings in one short transaction, after analysis has fully succeeded. */
     @Transactional
     public List<CodeFinding> replaceFindingsForReview(Long reviewId, List<CodeFinding> findings) {
         codeFindingRepository.deleteByCodeReview_Id(reviewId);
@@ -43,6 +47,7 @@ public class CodeFindingService {
         return codeFindingRepository.findByCodeReviewId(reviewId);
     }
 
+    @Transactional
     public void deleteFindingsByReviewId(Long reviewId) {
         codeFindingRepository.deleteByCodeReview_Id(reviewId);
     }

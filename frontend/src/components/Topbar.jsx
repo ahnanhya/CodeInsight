@@ -21,6 +21,8 @@ const pageTitles = {
   "/findings": "Code Findings",
   "/recommendations": "AI Recommendations",
   "/analytics": "Analytics",
+  "/repositories": "Repositories",
+  "/team-quality": "Team Quality",
   "/account": "Account",
   "/settings": "Settings",
 };
@@ -36,7 +38,7 @@ function Topbar({
 
   const [profileOpen, setProfileOpen] = useState(false);
 
-  const title = pageTitles[location.pathname] || "CodeLens";
+  const title = pageTitles[location.pathname] || "CodeInsight";
 
   // Get the logged-in user's information.
   const currentUser = (() => {
@@ -83,7 +85,7 @@ function Topbar({
       <div className="topbar-actions">
         <div className="topbar-search">
           <Search size={17} />
-          <span>AI Code Review System</span>
+          <span>AI Code Review & Project Analysis</span>
         </div>
 
         <button

@@ -29,7 +29,6 @@ public class GitHubPullRequestMonitor {
         this.analysisService = analysisService;
     }
 
-    // Poll connected repositories every minute while the backend is running.
     @Scheduled(fixedDelayString = "${codelens.monitor.interval-ms:60000}",
                initialDelayString = "${codelens.monitor.initial-delay-ms:15000}")
     public void monitorPullRequests() {
@@ -46,25 +45,29 @@ public class GitHubPullRequestMonitor {
     }
 
     private void inspectRepository(ConnectedRepository repository) {
-        // The analysis service owns the GitHub client; PR listing is exposed through it.
         List<Map<String, Object>> pullRequests =
                 analysisService.getOpenPullRequests(repository.getOwner(), repository.getRepoName());
 
         for (Map<String, Object> pullRequest : pullRequests) {
             Object numberValue = pullRequest.get("number");
-            if (!(numberValue instanceof Number)) continue;
+            if (!(numberValue instanceof Number)) {
+                continue;
+            }
 
             int number = ((Number) numberValue).intValue();
             Object headObject = pullRequest.get("head");
-            if (!(headObject instanceof Map<?, ?>)) continue;
+            if (!(headObject instanceof Map<?, ?>)) {
+                continue;
+            }
             Object shaObject = ((Map<?, ?>) headObject).get("sha");
-            if (!(shaObject instanceof String)) continue;
+            if (!(shaObject instanceof String)) {
+                continue;
+            }
 
             String sha = (String) shaObject;
             String fullName = repository.getFullName();
-
             Optional<CodeReview> existing =
-                    codeReviewRepository.findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDesc(
+                    codeReviewRepository.findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDescIdDesc(
                             fullName, number);
 
             if (existing.isPresent() && sha.equals(existing.get().getHeadSha())
@@ -76,12 +79,10 @@ public class GitHubPullRequestMonitor {
             try {
                 analysisService.analyze(repository.getOwner(), repository.getRepoName(),
                         number, sha, review);
+            } catch (AnalysisAlreadyRunningException alreadyRunning) {
+                // A user-triggered or other monitor scan already owns this PR. Skip quietly.
             } catch (IOException | RuntimeException error) {
-                review.setRepositoryName(fullName);
-                review.setPullRequestNumber(number);
-                review.setHeadSha(sha);
-                review.setStatus("FAILED");
-                codeReviewRepository.save(review);
+                // The analysis service records FAILED after it acquires the PR lock.
                 System.err.println("CodeLens could not analyze " + fullName
                         + " PR #" + number + ": " + error.getMessage());
             }

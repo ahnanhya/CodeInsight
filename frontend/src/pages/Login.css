@@ -1,5 +1,5 @@
 /* Login page styles are intentionally scoped to .login-page so they do not
-   overwrite the existing CodeLens dashboard theme. */
+   overwrite the existing CodeInsight dashboard theme. */
 
 .login-page {
   min-height: 100vh;

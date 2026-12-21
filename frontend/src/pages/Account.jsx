@@ -196,7 +196,7 @@ export default function Account() {
         <div className="account-section-heading">
           <div>
             <h3>Personal information</h3>
-            <p>Update the details associated with your CodeLens account.</p>
+            <p>Update the details associated with your CodeInsight account.</p>
           </div>
         </div>
 

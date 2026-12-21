@@ -55,9 +55,9 @@ function Dashboard() {
       <div className="welcome-row">
         <div>
           <p className="eyebrow">OVERVIEW</p>
-          <h2>Welcome to CodeLens 👋</h2>
+          <h2>Welcome to CodeInsight 👋</h2>
           <p className="muted">
-            Monitor Java code quality and review GitHub Pull Requests.
+            Monitor GitHub development activity, Java code quality and team contributions.
           </p>
         </div>
 
@@ -94,9 +94,9 @@ function Dashboard() {
         />
 
         <StatCard
-          title="Monitoring"
-          value="Active"
-          subtitle="CodeLens workspace"
+          title="Workspace"
+          value="Connected"
+          subtitle="GitHub repositories linked"
           icon={Activity}
           color="blue"
         />
@@ -158,9 +158,9 @@ function Dashboard() {
       <div className="info-banner">
         <div className="info-banner-icon"><Activity size={22} /></div>
         <div>
-          <h3>Intelligent Java Code Analysis</h3>
+          <h3>Intelligent Project Analysis</h3>
           <p>
-            CodeLens checks Java code for quality issues, provides AI-powered
+            CodeInsight checks Java code for quality issues, provides AI-powered
             recommendations and monitors review results.
           </p>
         </div>

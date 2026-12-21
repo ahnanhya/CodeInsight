@@ -116,7 +116,7 @@ export default function Settings({ theme, onThemeChange }) {
         <div>
           <span className="settings-eyebrow">PREFERENCES</span>
           <h2>Settings</h2>
-          <p>Customize how CodeLens works for you.</p>
+          <p>Customize how CodeInsight works for you.</p>
         </div>
 
         <div className="settings-heading-icon">
@@ -142,7 +142,7 @@ export default function Settings({ theme, onThemeChange }) {
             <Palette size={19} />
             <div>
               <h3>Appearance</h3>
-              <p>Choose the theme for your CodeLens workspace.</p>
+              <p>Choose the theme for your CodeInsight workspace.</p>
             </div>
           </div>
 
@@ -190,7 +190,7 @@ export default function Settings({ theme, onThemeChange }) {
             <Bell size={19} />
             <div>
               <h3>Notifications</h3>
-              <p>Choose which CodeLens updates you want to receive.</p>
+              <p>Choose which CodeInsight updates you want to receive.</p>
             </div>
           </div>
 

@@ -23,10 +23,7 @@ public class CodeReviewService {
         this.codeFindingRepository = codeFindingRepository;
     }
 
-    /**
-     * For GitHub PR reviews, reuse the newest review row and remove older rows
-     * for the same repository/PR. Manual uploads (which have no PR number) remain separate.
-     */
+    /** Keeps one canonical database row for each GitHub repository + pull request. */
     @Transactional
     public CodeReview saveReview(CodeReview incoming) {
         String repositoryName = incoming.getRepositoryName();
@@ -36,36 +33,40 @@ public class CodeReviewService {
             return codeReviewRepository.save(incoming);
         }
 
+        String normalizedRepository = repositoryName.trim();
         List<CodeReview> existingReviews =
-                codeReviewRepository.findAllByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDesc(
-                        repositoryName.trim(), pullRequestNumber);
+                codeReviewRepository.findAllByRepositoryNameIgnoreCaseAndPullRequestNumberOrderByCreatedAtDescIdDesc(
+                        normalizedRepository, pullRequestNumber);
 
         if (existingReviews.isEmpty()) {
-            incoming.setRepositoryName(repositoryName.trim());
+            incoming.setRepositoryName(normalizedRepository);
             return codeReviewRepository.save(incoming);
         }
 
-        // The newest review is the permanent record for this repository + PR.
         CodeReview latest = existingReviews.get(0);
-        latest.setRepositoryName(repositoryName.trim());
+        latest.setRepositoryName(normalizedRepository);
         latest.setPullRequestNumber(pullRequestNumber);
+
         if (incoming.getStatus() != null) {
             latest.setStatus(incoming.getStatus());
             if ("PENDING".equalsIgnoreCase(incoming.getStatus())) {
                 latest.setQualityScore(null);
                 latest.setAnalyzedLinesOfCode(null);
             } else {
-                if (incoming.getQualityScore() != null) latest.setQualityScore(incoming.getQualityScore());
+                if (incoming.getQualityScore() != null) {
+                    latest.setQualityScore(incoming.getQualityScore());
+                }
                 if (incoming.getAnalyzedLinesOfCode() != null) {
                     latest.setAnalyzedLinesOfCode(incoming.getAnalyzedLinesOfCode());
                 }
             }
         }
+
         if (incoming.getHeadSha() != null && !incoming.getHeadSha().isBlank()) {
             latest.setHeadSha(incoming.getHeadSha());
         }
 
-        // Remove findings before deleting older review rows to respect the foreign key.
+        // Remove old findings before old review rows to satisfy the foreign key.
         for (int i = 1; i < existingReviews.size(); i++) {
             CodeReview oldReview = existingReviews.get(i);
             codeFindingRepository.deleteByCodeReview_Id(oldReview.getId());

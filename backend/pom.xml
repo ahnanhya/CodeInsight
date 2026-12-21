@@ -28,7 +28,7 @@
 		<url />
 	</scm>
 	<properties>
-		<java.version>25</java.version>
+		<java.version>21</java.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -128,7 +128,7 @@
 				<version>3.28.0</version>
 
 				<configuration>
-					<targetJdk>25</targetJdk>
+					<targetJdk>21</targetJdk>
 					<failOnViolation>false</failOnViolation>
 					<printFailingErrors>true</printFailingErrors>
 					<includeTests>true</includeTests>

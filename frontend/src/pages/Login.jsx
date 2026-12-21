@@ -35,7 +35,7 @@ export default function Login() {
         password: form.password,
       });
 
-      // The current CodeLens backend returns the JWT in the "token" field.
+      // The current CodeInsight backend returns the JWT in the "token" field.
       const token = response.data?.token ?? response.data?.accessToken;
       if (!token) {
         throw new Error(
@@ -62,7 +62,7 @@ export default function Login() {
       } else if (err.message) {
         setError(err.message);
       } else {
-        setError("Unable to connect to CodeLens. Check that the backend is running.");
+        setError("Unable to connect to CodeInsight. Check that the backend is running.");
       }
     } finally {
       setLoading(false);
@@ -71,11 +71,11 @@ export default function Login() {
 
   return (
     <main className="login-page">
-      <section className="login-shell" aria-label="CodeLens login">
+      <section className="login-shell" aria-label="CodeInsight login">
         <div className="login-brand-panel">
           <div className="login-brand">
             <span className="login-brand-mark" aria-hidden="true">C</span>
-            <span>CodeLens</span>
+            <span>CodeInsight</span>
           </div>
 
           <div className="login-brand-copy">
@@ -96,7 +96,7 @@ export default function Login() {
         <div className="login-form-panel">
           <div className="login-mobile-brand">
             <span className="login-brand-mark" aria-hidden="true">C</span>
-            <span>CodeLens</span>
+            <span>CodeInsight</span>
           </div>
 
           <div className="login-heading">
@@ -164,7 +164,7 @@ export default function Login() {
           </p>
 
           <p className="login-security-note">
-            Protected access to your CodeLens workspace.
+            Protected access to your CodeInsight workspace.
           </p>
         </div>
       </section>
