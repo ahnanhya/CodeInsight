@@ -20,8 +20,12 @@ function getErrorMessage(error) {
 
   if (responseMessage) return responseMessage;
 
-  if ([401, 403].includes(error?.response?.status)) {
-    return "Your session cannot access the backend. Sign out and sign back in, then try again.";
+  if (error?.response?.status === 401) {
+    return "The backend did not receive a valid CodeInsight session for this request. Sign in again in this same browser tab.";
+  }
+
+  if (error?.response?.status === 403) {
+    return "The backend returned 403 without an explanation. Restart the backend and retry; if it continues, check that this page is calling the updated CodeInsight server at localhost:8080.";
   }
 
   if (error?.code === "ERR_NETWORK") {
