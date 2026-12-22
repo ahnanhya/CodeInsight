@@ -9,7 +9,8 @@ import {
   ChartNoAxesCombined,
   Code2,
   FolderGit2,
-  Users
+  Users,
+  Activity
 } from "lucide-react";
 
 const menuItems = [
@@ -20,6 +21,7 @@ const menuItems = [
   { name: "Code Findings", path: "/findings", icon: Bug },
   { name: "AI Recommendations", path: "/recommendations", icon: Sparkles },
   { name: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },
+  { name: "Developer Activity", path: "/developer-activity", icon: Activity }
 ];
 
 function Sidebar({ collapsed }) {

@@ -1,4 +1,3 @@
-
 package com.codelens.backend.entity;
 
 import java.time.LocalDateTime;
@@ -14,11 +13,11 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(
-    name = "users",
-    uniqueConstraints = {
-        @UniqueConstraint(columnNames = "username"),
-        @UniqueConstraint(columnNames = "email")
-    }
+        name = "users",
+        uniqueConstraints = {
+            @UniqueConstraint(columnNames = "username"),
+            @UniqueConstraint(columnNames = "email")
+        }
 )
 public class User {
 
@@ -37,12 +36,15 @@ public class User {
 
     @Column(name = "theme_preference", nullable = false, length = 10)
     private String themePreference = "light";
-    
+
     @Column(name = "email_notifications_enabled", nullable = false)
     private boolean emailNotificationsEnabled = true;
 
     @Column(name = "review_notifications_enabled", nullable = false)
     private boolean reviewNotificationsEnabled = true;
+
+    @Column(name = "github_username", length = 100)
+    private String githubUsername;
 
     private LocalDateTime createdAt;
 
@@ -88,7 +90,7 @@ public class User {
 
     public String getThemePreference() {
         return themePreference;
-   }
+    }
 
     public void setThemePreference(String themePreference) {
         this.themePreference = themePreference;
@@ -108,5 +110,13 @@ public class User {
 
     public void setReviewNotificationsEnabled(boolean enabled) {
         this.reviewNotificationsEnabled = enabled;
+    }
+
+    public String getGithubUsername() {
+        return githubUsername;
+    }
+
+    public void setGithubUsername(String githubUsername) {
+        this.githubUsername = githubUsername;
     }
 }

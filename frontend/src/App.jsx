@@ -21,6 +21,8 @@ import Settings from "./pages/Settings";
 import Repositories from "./pages/Repositories";
 import TeamQuality from "./pages/TeamQuality";
 
+import DeveloperActivity from "./pages/DeveloperActivity";
+
 import api from "./services/api";
 
 import "./App.css";
@@ -78,6 +80,7 @@ function AppLayout() {
           <Route path="/account" element={<Account />} />
           <Route path="/repositories" element={<Repositories />} />
           <Route path="/team-quality" element={<TeamQuality />} />
+          <Route path="/developer-activity" element={<DeveloperActivity />} />
 
           <Route
             path="/settings"

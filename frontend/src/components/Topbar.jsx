@@ -24,6 +24,7 @@ const pageTitles = {
   "/team-quality": "Team Quality",
   "/account": "Account",
   "/settings": "Settings",
+  "/developer-activity": "Developer Activity",
 };
 
 function Topbar({ theme, onToggleTheme }) {
