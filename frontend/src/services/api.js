@@ -58,6 +58,14 @@ export const deleteReview = (id) =>
 export const getAllFindings = () =>
   api.get("/findings");
 
+export const getMyRepositories = () =>
+  api.get("/repositories");
+
+export const analyzeConnectedRepository = (id, branch) =>
+  api.post(`/repositories/${id}/analyze`, null, {
+    params: branch ? { branch } : {},
+  });
+
 export const getIssueTypeAnalytics = () =>
   api.get("/analytics/issue-types");
 

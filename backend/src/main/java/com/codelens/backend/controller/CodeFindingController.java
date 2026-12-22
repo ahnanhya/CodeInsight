@@ -1,8 +1,3 @@
-// Endpoint	                             Purpose
-// POST /api/findings	                 Save a finding
-// GET /api/findings	                 Get all findings
-// GET /api/findings/review/{reviewId}	 Get findings for one review
-// DELETE /api/findings/{id}	         Delete a finding
 
 package com.codelens.backend.controller;
 
@@ -15,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.codelens.backend.entity.CodeFinding;
@@ -44,12 +40,22 @@ public class CodeFindingController {
     @GetMapping("/review/{reviewId}")
     public List<CodeFinding> getFindingsByReviewId(
             @PathVariable Long reviewId) {
+
         return codeFindingService.getFindingsByReviewId(reviewId);
+    }
+
+    @GetMapping("/repository")
+    public List<CodeFinding> getLatestFindingsByRepository(
+            @RequestParam String repositoryName) {
+
+        return codeFindingService.getLatestFindingsByRepositoryName(
+                repositoryName);
     }
 
     @DeleteMapping("/{id}")
     public String deleteFinding(@PathVariable Long id) {
         codeFindingService.deleteFinding(id);
+
         return "Code finding deleted successfully!";
     }
 }

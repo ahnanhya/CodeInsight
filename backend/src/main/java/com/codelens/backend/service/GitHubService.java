@@ -1,4 +1,3 @@
-
 package com.codelens.backend.service;
 
 import java.net.URI;
@@ -50,7 +49,7 @@ public class GitHubService {
                 .retrieve()
                 .body(
                         new ParameterizedTypeReference<List<Map<String, Object>>>() {
-                        }
+                }
                 );
     }
 
@@ -80,8 +79,32 @@ public class GitHubService {
                 .retrieve()
                 .body(
                         new ParameterizedTypeReference<List<Map<String, Object>>>() {
-                        }
+                }
                 );
+    }
+
+    public String getLatestCommitSha(
+            String owner,
+            String repo,
+            String branch) {
+
+        List<Map<String, Object>> commits = restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/repos/{owner}/{repo}/commits")
+                        .queryParam("sha", branch)
+                        .queryParam("per_page", 1)
+                        .build(owner, repo))
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
+                });
+
+        if (commits == null || commits.isEmpty()) {
+            return null;
+        }
+
+        Object sha = commits.get(0).get("sha");
+
+        return sha instanceof String value ? value : null;
     }
 
     public Map<String, Object> getCommitDetails(
@@ -97,7 +120,7 @@ public class GitHubService {
                 .retrieve()
                 .body(
                         new ParameterizedTypeReference<Map<String, Object>>() {
-                        }
+                }
                 );
     }
 
@@ -117,7 +140,7 @@ public class GitHubService {
                 .retrieve()
                 .body(
                         new ParameterizedTypeReference<Map<String, Object>>() {
-                        }
+                }
                 );
     }
 
@@ -133,7 +156,7 @@ public class GitHubService {
                 .retrieve()
                 .body(
                         new ParameterizedTypeReference<Map<String, Object>>() {
-                        }
+                }
                 );
 
         if (response == null || response.get("content") == null) {
@@ -158,7 +181,7 @@ public class GitHubService {
                 .retrieve()
                 .body(
                         new ParameterizedTypeReference<Map<String, Object>>() {
-                        }
+                }
                 );
 
         if (response == null || response.get("content") == null) {
@@ -204,8 +227,8 @@ public class GitHubService {
     }
 
     /**
-     * Returns all pull requests, including open, closed and merged PRs.
-     * Used by the Developer Activity dashboard.
+     * Returns all pull requests, including open, closed and merged PRs. Used by
+     * the Developer Activity dashboard.
      */
     public List<Map<String, Object>> getDeveloperPullRequests(
             String owner, String repo) {
@@ -218,10 +241,9 @@ public class GitHubService {
     }
 
     /**
-     * Returns all issues for the repository.
-     * GitHub's issues endpoint also returns pull requests,
-     * so callers should exclude entries containing the "pull_request" key
-     * when counting actual issues.
+     * Returns all issues for the repository. GitHub's issues endpoint also
+     * returns pull requests, so callers should exclude entries containing the
+     * "pull_request" key when counting actual issues.
      */
     public List<Map<String, Object>> getDeveloperIssues(
             String owner, String repo) {
@@ -266,7 +288,7 @@ public class GitHubService {
                     .retrieve()
                     .body(
                             new ParameterizedTypeReference<List<Map<String, Object>>>() {
-                            }
+                    }
                     );
 
             if (pageResults == null || pageResults.isEmpty()) {

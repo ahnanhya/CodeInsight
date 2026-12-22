@@ -1,26 +1,85 @@
-
 import { useEffect, useState } from "react";
 import { Bug, RefreshCw, Search } from "lucide-react";
-import { getAllFindings } from "../services/api";
+import {
+  getMyRepositories,
+  getRepositoryFindings,
+} from "../services/api";
 import { groupFindings } from "../utils/findingGroups";
 
 function Findings() {
   const [findings, setFindings] = useState([]);
+  const [repositories, setRepositories] = useState([]);
+  const [selectedRepository, setSelectedRepository] = useState("ALL");
   const [search, setSearch] = useState("");
   const [severity, setSeverity] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadFindings = async () => {
+  const fetchFindings = async (repositoryName, repositoryList) => {
+    if (repositoryName === "ALL") {
+      if (repositoryList.length === 0) {
+        setFindings([]);
+        return;
+      }
+
+      const responses = await Promise.all(
+        repositoryList.map((repository) =>
+          getRepositoryFindings(repository.fullName)
+        )
+      );
+
+      setFindings(
+        responses.flatMap((response) =>
+          Array.isArray(response.data) ? response.data : []
+        )
+      );
+
+      return;
+    }
+
+    const response = await getRepositoryFindings(repositoryName);
+
+    setFindings(
+      Array.isArray(response.data) ? response.data : []
+    );
+  };
+
+  const loadInitialData = async () => {
     setLoading(true);
     setError("");
 
     try {
-      const response = await getAllFindings();
-      setFindings(Array.isArray(response.data) ? response.data : []);
+      const response = await getMyRepositories();
+
+      const repositoryList = Array.isArray(response.data)
+        ? response.data
+        : [];
+
+      setRepositories(repositoryList);
+
+      await fetchFindings("ALL", repositoryList);
     } catch (err) {
-      setError("Unable to load findings. Check your API endpoint.");
-      console.error(err);
+      console.error("Unable to load repository findings:", err);
+      setError(
+        "Unable to load findings. Check that the backend is running."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadFindings = async (
+    repositoryName = selectedRepository
+  ) => {
+    setLoading(true);
+    setError("");
+
+    try {
+      await fetchFindings(repositoryName, repositories);
+    } catch (err) {
+      console.error("Unable to load findings:", err);
+      setError("Unable to load findings for this repository.");
+      setFindings([]);
     } finally {
       setLoading(false);
     }
@@ -28,10 +87,18 @@ function Findings() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadFindings();
+    loadInitialData();
   }, []);
 
+  const handleRepositoryChange = (event) => {
+    const repositoryName = event.target.value;
+
+    setSelectedRepository(repositoryName);
+    loadFindings(repositoryName);
+  };
+
   const groupedFindings = groupFindings(findings);
+
   const filteredFindings = groupedFindings.filter((finding) => {
     const text = [
       finding.repositoryName,
@@ -39,7 +106,9 @@ function Findings() {
       finding.issueType,
       finding.description,
       finding.fileName,
-    ].join(" ").toLowerCase();
+    ]
+      .join(" ")
+      .toLowerCase();
 
     const matchesSearch = text.includes(search.toLowerCase());
 
@@ -48,6 +117,7 @@ function Findings() {
 
     return matchesSearch && matchesSeverity;
   });
+
   const occurrenceCount = filteredFindings.reduce(
     (total, finding) => total + finding.occurrenceCount,
     0
@@ -60,11 +130,16 @@ function Findings() {
           <p className="eyebrow">STATIC CODE ANALYSIS</p>
           <h2>Code Findings</h2>
           <p className="muted">
-            Repeated issues are grouped by repository and file. Expand a finding to view affected lines and pull requests.
+            Automatically detected code quality issues from your
+            connected repositories.
           </p>
         </div>
 
-        <button className="secondary-button" onClick={loadFindings}>
+        <button
+          className="secondary-button"
+          onClick={() => loadFindings()}
+          disabled={loading}
+        >
           <RefreshCw size={16} />
           Refresh
         </button>
@@ -76,13 +151,29 @@ function Findings() {
           <input
             placeholder="Search issue, repository, file or description..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(event) => setSearch(event.target.value)}
           />
         </div>
 
         <select
+          value={selectedRepository}
+          onChange={handleRepositoryChange}
+        >
+          <option value="ALL">All repositories</option>
+
+          {repositories.map((repository) => (
+            <option
+              key={repository.id}
+              value={repository.fullName}
+            >
+              {repository.fullName}
+            </option>
+          ))}
+        </select>
+
+        <select
           value={severity}
-          onChange={(e) => setSeverity(e.target.value)}
+          onChange={(event) => setSeverity(event.target.value)}
         >
           <option value="ALL">All severities</option>
           <option value="HIGH">High</option>
@@ -91,30 +182,46 @@ function Findings() {
         </select>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && (
+        <div className="error-message">
+          {error}
+        </div>
+      )}
 
       <div className="findings-summary">
         <Bug size={19} />
+
         <span>
           <strong>{filteredFindings.length}</strong> unique issue
           {filteredFindings.length === 1 ? "" : "s"}
           {" · "}
-          {occurrenceCount} occurrence{occurrenceCount === 1 ? "" : "s"}
+          {occurrenceCount} occurrence
+          {occurrenceCount === 1 ? "" : "s"}
         </span>
       </div>
 
       {loading ? (
-        <div className="empty-state">Loading findings...</div>
+        <div className="empty-state">
+          Loading findings...
+        </div>
       ) : filteredFindings.length === 0 ? (
-        <div className="empty-state">No matching findings found.</div>
+        <div className="empty-state">
+          No findings are available for this repository yet.
+          Background monitoring will populate this page after analysis.
+        </div>
       ) : (
         <div className="finding-list">
           {filteredFindings.map((finding) => (
-            <article className="finding-card" key={finding.groupKey}>
+            <article
+              className="finding-card"
+              key={finding.groupKey}
+            >
               <div className="finding-top">
                 <div>
                   <span className="issue-type">
-                    {finding.language || "LANGUAGE UNKNOWN"} · {finding.issueType}
+                    {finding.language || "LANGUAGE UNKNOWN"}
+                    {" · "}
+                    {finding.issueType}
                   </span>
 
                   <h3>{finding.description}</h3>
@@ -131,39 +238,33 @@ function Findings() {
 
               <div className="finding-meta">
                 {finding.repositoryName && (
-                  <span>Repository: {finding.repositoryName}</span>
+                  <span>
+                    Repository: {finding.repositoryName}
+                  </span>
                 )}
-                <span>Language: {finding.language || "Not recorded"}</span>
-                <span>File: {finding.fileName || "—"}</span>
+
+                <span>
+                  Language: {finding.language || "Not recorded"}
+                </span>
+
+                <span>
+                  File: {finding.fileName || "—"}
+                </span>
+
                 <span>
                   {finding.occurrenceCount} occurrence
                   {finding.occurrenceCount === 1 ? "" : "s"}
                 </span>
-                {finding.pullRequestNumbers.length > 0 && (
-                  <span>
-                    Across {finding.pullRequestNumbers.length} pull request
-                    {finding.pullRequestNumbers.length === 1 ? "" : "s"}
-                  </span>
-                )}
               </div>
-              {(finding.lineNumbers.length > 0 ||
-                finding.pullRequestNumbers.length > 0) && (
+
+              {finding.lineNumbers.length > 0 && (
                 <details className="finding-occurrences">
-                  <summary>View locations and pull requests</summary>
+                  <summary>View affected locations</summary>
+
                   <div className="finding-occurrence-details">
-                    {finding.lineNumbers.length > 0 && (
-                      <p>
-                        Lines: {finding.lineNumbers.join(", ")}
-                      </p>
-                    )}
-                    {finding.pullRequestNumbers.length > 0 && (
-                      <p>
-                        Pull requests:{" "}
-                        {finding.pullRequestNumbers
-                          .map((number) => `#${number}`)
-                          .join(", ")}
-                      </p>
-                    )}
+                    <p>
+                      Lines: {finding.lineNumbers.join(", ")}
+                    </p>
                   </div>
                 </details>
               )}
