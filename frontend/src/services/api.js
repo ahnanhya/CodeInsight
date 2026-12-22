@@ -9,18 +9,36 @@ const api = axios.create({
 });
 
 // Automatically attach the JWT token to every API request.
+
 api.interceptors.request.use(
   (config) => {
     const token = sessionStorage.getItem("codelens_token");
 
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (!config.headers) {
+      config.headers = {};
     }
+
+    config.headers.Authorization = token
+      ? `Bearer ${token}`
+      : undefined;
+
+
+    console.log("[AUTH DEBUG]", {
+      method: config.method,
+      url: config.url,
+      tokenExists: !!token,
+      headerMatchesStorage:
+        config.headers.Authorization === `Bearer ${token}`,
+      tokenLength: token?.length,
+      headerLength: config.headers.Authorization?.length
+    });
 
     return config;
   },
   (error) => Promise.reject(error)
 );
+
+
 
 export const getDashboardStats = () =>
   api.get("/dashboard/stats");

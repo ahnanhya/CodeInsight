@@ -53,6 +53,9 @@ public class ConnectedRepository {
     @Column(name = "stargazers_count")
     private Integer stargazersCount;
 
+    @Column(name = "monitoring_enabled", nullable = false)
+    private boolean monitoringEnabled = true;
+
     @Column(name = "connected_at", nullable = false)
     private LocalDateTime connectedAt;
 
@@ -87,4 +90,6 @@ public class ConnectedRepository {
     public LocalDateTime getConnectedAt() { return connectedAt; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+    public boolean isMonitoringEnabled() { return monitoringEnabled; }
+    public void setMonitoringEnabled(boolean monitoringEnabled) { this.monitoringEnabled = monitoringEnabled; }
 }
