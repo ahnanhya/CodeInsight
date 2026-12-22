@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { UserRound, Save, LockKeyhole, Github } from "lucide-react";
+import { UserRound, Save, LockKeyhole } from "lucide-react";
 import api from "../services/api";
 import "./Account.css";
 
@@ -249,7 +249,6 @@ export default function Account() {
           />
 
           <label htmlFor="account-github">
-            <Github size={16} />
             GitHub username
           </label>
 
