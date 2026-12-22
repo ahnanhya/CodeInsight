@@ -36,16 +36,18 @@ public class GitActivityService {
     public boolean validSignature(String raw, String signature) {
         if (webhookSecret.isBlank()) {
             return false;
-        
-        }try {
+
+        }
+        try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(webhookSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             byte[] digest = mac.doFinal(raw.getBytes(StandardCharsets.UTF_8));
             StringBuilder expected = new StringBuilder("sha256=");
             for (byte b : digest) {
                 expected.append(String.format("%02x", b));
-            
-            }return signature != null && MessageDigest.isEqual(expected.toString().getBytes(StandardCharsets.UTF_8), signature.getBytes(StandardCharsets.UTF_8));
+
+            }
+            return signature != null && MessageDigest.isEqual(expected.toString().getBytes(StandardCharsets.UTF_8), signature.getBytes(StandardCharsets.UTF_8));
         } catch (Exception ex) {
             return false;
         }
@@ -57,27 +59,31 @@ public class GitActivityService {
         String ref = string(payload.get("ref"));
         if (full.isBlank() || !ref.startsWith("refs/heads/")) {
             return;
-        
-        }String branch = ref.substring("refs/heads/".length());
+
+        }
+        String branch = ref.substring("refs/heads/".length());
         Map<String, Object> pusher = map(payload.get("pusher"));
         Map<String, Object> sender = map(payload.get("sender"));
         String actor = string(sender.get("login"));
         if (actor.isBlank()) {
             actor = string(pusher.get("name"));
-        
-        }Object commitsValue = payload.get("commits");
+
+        }
+        Object commitsValue = payload.get("commits");
         if (!(commitsValue instanceof List<?> commits)) {
             return;
-        
-        }LocalDateTime pushedAt = LocalDateTime.now();
+
+        }
+        LocalDateTime pushedAt = LocalDateTime.now();
         GitCommitActivity previousForBranch = repository.findFirstByRepositoryNameIgnoreCaseAndBranchNameOrderByPushedAtDescIdDesc(full, branch).orElse(null);
         for (Object item : commits) {
             Map<String, Object> c = map(item);
             String sha = string(c.get("id"));
             if (sha.isBlank() || repository.findByCommitSha(sha).isPresent()) {
                 continue;
-            
-            }Map<String, Object> author = map(c.get("author"));
+
+            }
+            Map<String, Object> author = map(c.get("author"));
             GitCommitActivity activity = new GitCommitActivity();
             activity.setRepositoryName(full);
             activity.setBranchName(branch);
@@ -101,8 +107,9 @@ public class GitActivityService {
                 Map<String, Object> detailStats = map(commitDetails.get("stats"));
                 if (!detailStats.isEmpty()) {
                     stats = detailStats;
-                
-                }Object detailFiles = commitDetails.get("files");
+
+                }
+                Object detailFiles = commitDetails.get("files");
                 if (detailFiles instanceof List<?> fileList && !fileList.isEmpty()) {
                     changed.clear();
                     for (Object f : fileList) {
@@ -110,11 +117,13 @@ public class GitActivityService {
                         String filename = string(file.get("filename"));
                         if (!filename.isBlank()) {
                             changed.add(filename);
-                        
-                        }if ("removed".equalsIgnoreCase(string(file.get("status")))) {
+
+                        }
+                        if ("removed".equalsIgnoreCase(string(file.get("status")))) {
                             removedPaths.add(filename);
-                    
-                        }}
+
+                        }
+                    }
                 }
             } catch (Exception ignored) {
                 /* retain paths and stats supplied by the push webhook */ }
@@ -126,8 +135,9 @@ public class GitActivityService {
                 Set<String> current = new HashSet<>(old);
                 for (String path : changed) {
                     current.removeIf(fingerprint -> fingerprint.startsWith(path + "|"));
-                
-                }Set<String> currentFileFindings = analyse(full, sha, changed.stream().filter(path -> !removedPaths.contains(path)).toList());
+
+                }
+                Set<String> currentFileFindings = analyse(full, sha, changed.stream().filter(path -> !removedPaths.contains(path)).toList());
                 current.addAll(currentFileFindings);
                 Set<String> introduced = new HashSet<>(current);
                 introduced.removeAll(old);
@@ -155,15 +165,17 @@ public class GitActivityService {
         for (String path : paths) {
             if (!path.toLowerCase(Locale.ROOT).endsWith(".java")) {
                 continue;
-            
-            }String source = github.getFileContent(parts[0], parts[1], path, sha);
+
+            }
+            String source = github.getFileContent(parts[0], parts[1], path, sha);
             java.nio.file.Path temp = java.nio.file.Files.createTempFile("codeinsight-", ".java");
             try {
                 java.nio.file.Files.writeString(temp, source);
                 for (var finding : analyzer.analyzeFile(temp.toFile())) {
                     result.add(path + "|" + finding.getIssueType() + "|" + normal(finding.getDescription()) + "|line:" + finding.getLineNumber());
-            
-                }} finally {
+
+                }
+            } finally {
                 java.nio.file.Files.deleteIfExists(temp);
             }
         }
@@ -191,8 +203,9 @@ public class GitActivityService {
             });
             if (a.getActorLogin() != null && !a.getActorLogin().isBlank()) {
                 ((Set<String>) d.get("pushActors")).add(a.getActorLogin());
-            
-            }d.put("commits", (int) d.get("commits") + 1);
+
+            }
+            d.put("commits", (int) d.get("commits") + 1);
             d.put("issuesIntroduced", (int) d.get("issuesIntroduced") + nz(a.getIntroducedIssues()));
             d.put("issuesFixed", (int) d.get("issuesFixed") + nz(a.getFixedIssues()));
             d.put("linesAdded", (int) d.get("linesAdded") + nz(a.getAddedLines()));
@@ -216,10 +229,11 @@ public class GitActivityService {
             for (Object x : l) {
                 if (x != null) {
                     out.add(String.valueOf(x));
-    
+
                 }
             }
-        }}
+        }
+    }
 
     private Map<String, Object> map(Object o) {
         return o instanceof Map<?, ?> m ? (Map<String, Object>) m : Collections.emptyMap();
@@ -254,10 +268,11 @@ public class GitActivityService {
             for (Object x : l) {
                 if (x != null) {
                     out.add(String.valueOf(x));
-    
+
                 }
             }
-        }}
+        }
+    }
 
     private String write(Object o) {
         try {
@@ -285,11 +300,11 @@ public class GitActivityService {
             return;
         }
 
-        List<Map<String, Object>> commits = new ArrayList<>();
+        // GitHub returns commits newest first.
+        // Process oldest first to maintain branch analysis order.
+        List<Map<String, Object>> ordered
+                = new ArrayList<>(githubCommits);
 
-        // GitHub returns newest commits first.
-        // Reverse them so branch snapshots are processed chronologically.
-        List<Map<String, Object>> ordered = new ArrayList<>(githubCommits);
         Collections.reverse(ordered);
 
         for (Map<String, Object> githubCommit : ordered) {
@@ -300,32 +315,106 @@ public class GitActivityService {
                 continue;
             }
 
-            Map<String, Object> commit
+            Map<String, Object> commitData
                     = map(githubCommit.get("commit"));
 
-            Map<String, Object> author
-                    = map(commit.get("author"));
+            Map<String, Object> authorData
+                    = map(commitData.get("author"));
 
-            Map<String, Object> converted = new HashMap<>();
+            // GitHub account associated with the commit author.
+            Map<String, Object> githubAuthor
+                    = map(githubCommit.get("author"));
 
-            converted.put("id", sha);
-            converted.put("message", commit.get("message"));
-            converted.put("author", author);
-            converted.put("timestamp", author.get("date"));
+            String authorLogin
+                    = string(githubAuthor.get("login"));
 
-            commits.add(converted);
+            String authorName
+                    = string(authorData.get("name"));
+
+            String authorEmail
+                    = string(authorData.get("email"));
+
+            /*
+         * If the commit already exists, update its author identity.
+         * This also repairs older records that were saved without
+         * the GitHub author's login.
+             */
+            Optional<GitCommitActivity> existing
+                    = repository.findByCommitSha(sha);
+
+            if (existing.isPresent()) {
+
+                GitCommitActivity saved = existing.get();
+
+                if (!authorLogin.isBlank()) {
+                    saved.setActorLogin(authorLogin);
+                }
+
+                if (!authorName.isBlank()) {
+                    saved.setAuthorName(authorName);
+                }
+
+                if (!authorEmail.isBlank()) {
+                    saved.setAuthorEmail(authorEmail);
+                }
+
+                repository.save(saved);
+
+                continue;
+            }
+
+            Map<String, Object> convertedCommit
+                    = new HashMap<>();
+
+            convertedCommit.put("id", sha);
+            convertedCommit.put(
+                    "message",
+                    commitData.get("message")
+            );
+
+            convertedCommit.put(
+                    "author",
+                    authorData
+            );
+
+            convertedCommit.put(
+                    "timestamp",
+                    authorData.get("date")
+            );
+
+            Map<String, Object> repositoryData
+                    = new HashMap<>();
+
+            repositoryData.put(
+                    "full_name",
+                    fullRepositoryName
+            );
+
+            Map<String, Object> sender
+                    = new HashMap<>();
+
+            sender.put("login", authorLogin);
+
+            Map<String, Object> payload
+                    = new HashMap<>();
+
+            payload.put("repository", repositoryData);
+
+            payload.put(
+                    "ref",
+                    "refs/heads/" + branchName
+            );
+
+            payload.put("sender", sender);
+
+            payload.put(
+                    "commits",
+                    List.of(convertedCommit)
+            );
+
+            // Reuse the existing storage and analysis pipeline.
+            acceptPush(payload);
         }
-
-        Map<String, Object> repositoryData = new HashMap<>();
-        repositoryData.put("full_name", fullRepositoryName);
-
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("repository", repositoryData);
-        payload.put("ref", "refs/heads/" + branchName);
-        payload.put("commits", commits);
-
-        // Reuse the existing commit storage and code analysis pipeline.
-        acceptPush(payload);
     }
 
 }
