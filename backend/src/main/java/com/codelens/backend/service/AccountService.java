@@ -29,7 +29,8 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public AccountResponse getAccount(String email) {
-        return toResponse(findUser(email));
+        User user = findUser(email);
+        return toResponse(user);
     }
 
     @Transactional
@@ -39,14 +40,18 @@ public class AccountService {
 
         User user = findUser(authenticatedEmail);
 
-        if (request.getUsername() == null || request.getUsername().isBlank()) {
+        if (request.getUsername() == null
+                || request.getUsername().isBlank()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Username cannot be empty."
             );
         }
 
-        if (request.getEmail() == null || request.getEmail().isBlank()) {
+        if (request.getEmail() == null
+                || request.getEmail().isBlank()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Email cannot be empty."
@@ -56,8 +61,10 @@ public class AccountService {
         String newUsername = request.getUsername().trim();
         String newEmail = request.getEmail().trim().toLowerCase();
 
+        // Check whether the username is already used by another account.
         userRepository.findByUsernameIgnoreCase(newUsername)
-                .filter(existing -> !existing.getId().equals(user.getId()))
+                .filter(existing ->
+                        !existing.getId().equals(user.getId()))
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(
                             HttpStatus.CONFLICT,
@@ -65,8 +72,10 @@ public class AccountService {
                     );
                 });
 
+        // Check whether the email is already used by another account.
         userRepository.findByEmailIgnoreCase(newEmail)
-                .filter(existing -> !existing.getId().equals(user.getId()))
+                .filter(existing ->
+                        !existing.getId().equals(user.getId()))
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(
                             HttpStatus.CONFLICT,
@@ -74,18 +83,25 @@ public class AccountService {
                     );
                 });
 
+        // Update GitHub username.
         String githubUsername = request.getGithubUsername();
+
+        if (githubUsername != null) {
+            githubUsername = githubUsername.trim();
+        }
 
         user.setGithubUsername(
                 githubUsername == null || githubUsername.isBlank()
                         ? null
-                        : githubUsername.trim()
+                        : githubUsername
         );
 
         user.setUsername(newUsername);
         user.setEmail(newEmail);
 
-        return toResponse(userRepository.save(user));
+        User updatedUser = userRepository.save(user);
+
+        return toResponse(updatedUser);
     }
 
     @Transactional

@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { UserRound, Save, LockKeyhole } from "lucide-react";
+import { UserRound, Save, LockKeyhole, Github } from "lucide-react";
 import api from "../services/api";
 import "./Account.css";
 
@@ -20,6 +20,7 @@ export default function Account() {
   const [profile, setProfile] = useState({
     username: "",
     email: "",
+    githubUsername: "",
     createdAt: ""
   });
 
@@ -47,13 +48,16 @@ export default function Account() {
           setProfile({
             username: data.username || "",
             email: data.email || "",
+            githubUsername: data.githubUsername || "",
             createdAt: data.createdAt || ""
           });
         }
       })
       .catch((err) => {
         if (active) {
-          setProfileError(getApiError(err, "Unable to load account details."));
+          setProfileError(
+            getApiError(err, "Unable to load account details.")
+          );
         }
       })
       .finally(() => {
@@ -91,13 +95,15 @@ export default function Account() {
 
       const { data } = await api.put("/account/profile", {
         username: profile.username.trim(),
-        email: profile.email.trim()
+        email: profile.email.trim(),
+        githubUsername: profile.githubUsername.trim()
       });
 
       setProfile(current => ({
         ...current,
-        username: data.username,
-        email: data.email
+        username: data.username || "",
+        email: data.email || "",
+        githubUsername: data.githubUsername || ""
       }));
 
       const storedUser = JSON.parse(
@@ -141,7 +147,9 @@ export default function Account() {
     }
 
     if (passwords.newPassword.length < 8) {
-      setPasswordError("Your new password must contain at least 8 characters.");
+      setPasswordError(
+        "Your new password must contain at least 8 characters."
+      );
       return;
     }
 
@@ -174,7 +182,9 @@ export default function Account() {
   if (loading) {
     return (
       <div className="account-page">
-        <div className="account-panel">Loading account details...</div>
+        <div className="account-panel">
+          Loading account details...
+        </div>
       </div>
     );
   }
@@ -187,6 +197,7 @@ export default function Account() {
           <h2>Account</h2>
           <p>Manage your personal information and password.</p>
         </div>
+
         <div className="account-heading-icon">
           <UserRound size={23} />
         </div>
@@ -196,7 +207,9 @@ export default function Account() {
         <div className="account-section-heading">
           <div>
             <h3>Personal information</h3>
-            <p>Update the details associated with your CodeInsight account.</p>
+            <p>
+              Update the details associated with your CodeInsight account.
+            </p>
           </div>
         </div>
 
@@ -235,9 +248,29 @@ export default function Account() {
             required
           />
 
+          <label htmlFor="account-github">
+            <Github size={16} />
+            GitHub username
+          </label>
+
+          <input
+            id="account-github"
+            name="githubUsername"
+            type="text"
+            value={profile.githubUsername}
+            onChange={changeProfileField}
+            maxLength={100}
+            placeholder="Enter your GitHub username"
+          />
+
+          <p className="account-muted">
+            Enter your GitHub username without the @ symbol.
+          </p>
+
           {profile.createdAt && (
             <p className="account-muted">
-              Member since {new Date(profile.createdAt).toLocaleDateString()}
+              Member since{" "}
+              {new Date(profile.createdAt).toLocaleDateString()}
             </p>
           )}
 
@@ -257,6 +290,7 @@ export default function Account() {
           <div className="account-section-icon">
             <LockKeyhole size={19} />
           </div>
+
           <div>
             <h3>Change password</h3>
             <p>Use your current password to set a new one.</p>
@@ -276,7 +310,10 @@ export default function Account() {
         )}
 
         <form className="account-form" onSubmit={changePassword}>
-          <label htmlFor="current-password">Current password</label>
+          <label htmlFor="current-password">
+            Current password
+          </label>
+
           <input
             id="current-password"
             name="currentPassword"
@@ -288,6 +325,7 @@ export default function Account() {
           />
 
           <label htmlFor="new-password">New password</label>
+
           <input
             id="new-password"
             name="newPassword"
@@ -299,7 +337,10 @@ export default function Account() {
             required
           />
 
-          <label htmlFor="confirm-new-password">Confirm new password</label>
+          <label htmlFor="confirm-new-password">
+            Confirm new password
+          </label>
+
           <input
             id="confirm-new-password"
             name="confirmPassword"
