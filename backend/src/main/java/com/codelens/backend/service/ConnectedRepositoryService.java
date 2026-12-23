@@ -6,6 +6,7 @@ import com.codelens.backend.entity.ConnectedRepository;
 import com.codelens.backend.entity.User;
 import com.codelens.backend.repository.ConnectedRepositoryRepository;
 import com.codelens.backend.repository.UserRepository;
+import com.codelens.backend.repository.RepositoryTrafficSnapshotRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,6 +29,7 @@ public class ConnectedRepositoryService {
 
     private final ConnectedRepositoryRepository repository;
     private final UserRepository userRepository;
+    private final RepositoryTrafficSnapshotRepository trafficSnapshots;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
     private final String githubToken;
@@ -35,11 +37,13 @@ public class ConnectedRepositoryService {
     public ConnectedRepositoryService(
         ConnectedRepositoryRepository repository,
         UserRepository userRepository,
+        RepositoryTrafficSnapshotRepository trafficSnapshots,
         ObjectMapper objectMapper,
         @Value("${github.token:}") String githubToken
     ) {
         this.repository = repository;
         this.userRepository = userRepository;
+        this.trafficSnapshots = trafficSnapshots;
         this.objectMapper = objectMapper;
         this.githubToken = githubToken == null ? "" : githubToken.trim();
         this.httpClient = HttpClient.newBuilder()
@@ -100,6 +104,7 @@ public class ConnectedRepositoryService {
         User user = findUser(authenticatedEmail);
         ConnectedRepository connected = repository.findByIdAndUser_Id(repositoryId, user.getId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Repository not found in your account."));
+        trafficSnapshots.deleteAllByRepository_Id(connected.getId());
         repository.delete(connected);
     }
 

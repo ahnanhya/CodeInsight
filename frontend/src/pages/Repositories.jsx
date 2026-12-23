@@ -2,6 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
+  BarChart3,
+  Eye,
+  GitFork,
+  Users,
   ExternalLink,
   FolderGit2,
   Plus,
@@ -54,8 +58,8 @@ export default function Repositories() {
   const [pageError, setPageError] = useState("");
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
-  const [analyzingRepositoryId, setAnalyzingRepositoryId] = useState(null);
-  const [analysisResults, setAnalysisResults] = useState({});
+  const [insights, setInsights] = useState({});
+  const [insightsLoadingId, setInsightsLoadingId] = useState(null);
 
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const filteredRepositories = repositories.filter((repo) =>
@@ -113,18 +117,16 @@ export default function Repositories() {
     }
   }
 
-  async function handleAnalyzeRepository(repo) {
+  async function handleLoadInsights(repo) {
     setPageError("");
-    setSuccess("");
-    setAnalyzingRepositoryId(repo.id);
+    setInsightsLoadingId(repo.id);
     try {
-      const response = await api.post(`/repositories/${repo.id}/analyze`);
-      setAnalysisResults((current) => ({ ...current, [repo.id]: response.data }));
-      setSuccess(`Analysis completed for ${repo.fullName}.`);
+      const response = await api.get(`/repositories/${repo.id}/insights`);
+      setInsights((current) => ({ ...current, [repo.id]: response.data }));
     } catch (error) {
       setPageError(getErrorMessage(error));
     } finally {
-      setAnalyzingRepositoryId(null);
+      setInsightsLoadingId(null);
     }
   }
 
@@ -332,23 +334,49 @@ export default function Repositories() {
                           </strong>
                         </div>
                         <button
-                          className="repository-analyze-button"
+                          className="repository-insights-button"
                           type="button"
-                          onClick={() => handleAnalyzeRepository(repo)}
-                          disabled={analyzingRepositoryId === repo.id}
+                          onClick={() => handleLoadInsights(repo)}
+                          disabled={insightsLoadingId === repo.id}
                         >
-                          <Search size={15} />
-                          {analyzingRepositoryId === repo.id ? "Analysing repository..." : "Analyse repository"}
+                          <BarChart3 size={15} />
+                          {insightsLoadingId === repo.id ? "Loading insights..." : "View repository insights"}
                         </button>
-                        {analysisResults[repo.id] && (
-                          <div className="repository-analysis-result">
-                            <strong>Latest analysis</strong>
-                            <span>{analysisResults[repo.id].analyzedFiles} files · {analysisResults[repo.id].analyzedLines} non-empty lines</span>
-                            <span>Quality score: {analysisResults[repo.id].qualityScore}/100</span>
-                            <span>Languages: {Object.entries(analysisResults[repo.id].filesByLanguage || {})
-                              .map(([language, count]) => `${language}: ${count}`).join(" · ") || "None detected"}</span>
-                            <span>{analysisResults[repo.id].findings?.length || 0} findings detected</span>
-                          </div>
+                        {insights[repo.id] && (
+                          <section className="repository-insights-panel" aria-label={`Insights for ${repo.fullName}`}>
+                            <h3>Repository Insights</h3>
+                            {insights[repo.id].trafficStatus === "AVAILABLE" ? (
+                              <>
+                                <p className="repository-insights-note">{insights[repo.id].trafficMessage}</p>
+                                <div className="repository-insights-grid">
+                                  <div><Eye size={16} /><span>Total views</span><strong>{insights[repo.id].views ?? 0}</strong></div>
+                                  <div><Users size={16} /><span>Unique visitors</span><strong>{insights[repo.id].uniqueVisitors ?? 0}</strong></div>
+                                  <div><GitFork size={16} /><span>Clones</span><strong>{insights[repo.id].clones ?? 0}</strong></div>
+                                  <div><Users size={16} /><span>Unique cloners</span><strong>{insights[repo.id].uniqueCloners ?? 0}</strong></div>
+                                </div>
+                              </>
+                            ) : (
+                              <p className="repository-insights-unavailable">{insights[repo.id].trafficMessage}</p>
+                            )}
+                            <div className="repository-insights-grid repository-popularity-grid">
+                              <div><span>Stars</span><strong>{insights[repo.id].stars ?? 0}</strong></div>
+                              <div><span>Forks</span><strong>{insights[repo.id].forks ?? 0}</strong></div>
+                              <div><span>Watchers</span><strong>{insights[repo.id].watchers ?? 0}</strong></div>
+                            </div>
+                            {insights[repo.id].dailyTraffic?.length > 0 && (
+                              <div className="repository-traffic-history">
+                                <h4>Saved daily traffic</h4>
+                                <div className="repository-traffic-table-wrap">
+                                  <table>
+                                    <thead><tr><th>Date</th><th>Views</th><th>Unique</th><th>Clones</th></tr></thead>
+                                    <tbody>{insights[repo.id].dailyTraffic.map((day) => (
+                                      <tr key={day.date}><td>{day.date}</td><td>{day.views}</td><td>{day.uniqueVisitors}</td><td>{day.clones}</td></tr>
+                                    ))}</tbody>
+                                  </table>
+                                </div>
+                              </div>
+                            )}
+                          </section>
                         )}
                         {repo.htmlUrl && (
                           <a

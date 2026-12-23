@@ -306,4 +306,29 @@ public class GitHubService {
 
         return allResults;
     }
+
+    /** Repository metadata used by Repository Insights. */
+    public Map<String, Object> getRepositoryMetadata(String owner, String repo) {
+        return restClient.get()
+                .uri("/repos/{owner}/{repo}", owner, repo)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() { });
+    }
+
+    /** GitHub returns traffic views for the most recent 14 days. */
+    public Map<String, Object> getRepositoryViews(String owner, String repo) {
+        return restClient.get()
+                .uri("/repos/{owner}/{repo}/traffic/views", owner, repo)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() { });
+    }
+
+    /** GitHub returns traffic clones for the most recent 14 days. */
+    public Map<String, Object> getRepositoryClones(String owner, String repo) {
+        return restClient.get()
+                .uri("/repos/{owner}/{repo}/traffic/clones", owner, repo)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() { });
+    }
+
 }
