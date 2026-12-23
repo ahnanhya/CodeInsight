@@ -1,0 +1,12 @@
+
+{
+  "name": "codelens-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "codelens": "concurrently -k -n OLLAMA,BACKEND,FRONTEND -c auto \"ollama run llama3.2:3b\" \"cd backend && .\\mvnw.cmd spring-boot:run\" \"cd frontend && npm run dev -- --host 127.0.0.1 --open\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
