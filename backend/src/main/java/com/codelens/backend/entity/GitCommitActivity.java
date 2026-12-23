@@ -18,6 +18,7 @@ public class GitCommitActivity {
     @Column(name="pushed_at", nullable=false) private LocalDateTime pushedAt;
     @Column(name="changed_files_json", columnDefinition="LONGTEXT") private String changedFilesJson;
     @Column(name="finding_fingerprints", columnDefinition="LONGTEXT") private String findingFingerprints;
+    @Column(name="analysis_error", columnDefinition="TEXT") private String analysisError;
     private Integer addedLines=0;
     private Integer deletedLines=0;
     private Integer introducedIssues=0;
@@ -33,4 +34,5 @@ public class GitCommitActivity {
     public Integer getAddedLines(){return addedLines;} public void setAddedLines(Integer v){addedLines=v;} public Integer getDeletedLines(){return deletedLines;} public void setDeletedLines(Integer v){deletedLines=v;}
     public Integer getIntroducedIssues(){return introducedIssues;} public void setIntroducedIssues(Integer v){introducedIssues=v;} public Integer getFixedIssues(){return fixedIssues;} public void setFixedIssues(Integer v){fixedIssues=v;}
     public Integer getRemainingIssues(){return remainingIssues;} public void setRemainingIssues(Integer v){remainingIssues=v;} public String getAnalysisStatus(){return analysisStatus;} public void setAnalysisStatus(String v){analysisStatus=v;}
+    public String getAnalysisError(){return analysisError;} public void setAnalysisError(String v){analysisError=v;}
 }

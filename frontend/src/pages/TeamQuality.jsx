@@ -36,6 +36,12 @@ export default function TeamQuality() {
   const changedFiles = activity => {
     try { return JSON.parse(activity.changedFilesJson || "[]"); } catch { return []; }
   };
+  const analysisStatus = status => ({
+    BASELINE: "Baseline",
+    COMPLETED: "Analyzed",
+    FAILED: "Analysis failed",
+    PENDING: "Analysis pending",
+  }[String(status || "PENDING").toUpperCase()] || "Status unavailable");
 
   return <div className="page-content team-quality-page">
     <div className="welcome-row team-quality-heading">
@@ -65,7 +71,8 @@ export default function TeamQuality() {
       <div className="section-heading"><div><h2>Commit quality history</h2><p className="muted">Each push is linked to its developer, changed files and quality impact.</p></div><TrendingUp size={20}/></div>
       <div className="commit-activity-list">
         {activities.length ? activities.map(activity => <article className="commit-activity-card" key={activity.id || activity.commitSha}>
-          <div className="commit-activity-top"><div className="commit-activity-title"><span className="commit-avatar"><FileCode2 size={18}/></span><div><strong>{activity.commitMessage?.split("\n")[0] || "Commit without a message"}</strong><p>{activity.authorName || activity.actorLogin || "Unknown author"} · pushed by {activity.actorLogin || "unknown"} · {activity.repositoryName} · {activity.branchName}</p></div></div><span className={`status ${String(activity.analysisStatus || "pending").toLowerCase()}`}>{activity.analysisStatus || "PENDING"}</span></div>
+          <div className="commit-activity-top"><div className="commit-activity-title"><span className="commit-avatar"><FileCode2 size={18}/></span><div><strong>{activity.commitMessage?.split("\n")[0] || "Commit without a message"}</strong><p>{activity.authorName || activity.actorLogin || "Unknown author"} · pushed by {activity.actorLogin || "unknown"} · {activity.repositoryName} · {activity.branchName}</p></div></div><span className={`status ${String(activity.analysisStatus || "pending").toLowerCase()}`} title={activity.analysisStatus === "FAILED" ? "The commit was recorded; its code analysis did not complete." : undefined}>{analysisStatus(activity.analysisStatus)}</span></div>
+          {activity.analysisStatus === "FAILED" && <p className="commit-analysis-error"><strong>Analysis failed:</strong> {activity.analysisError || "The commit was recorded, but CodeInsight could not analyze one or more changed Java files. No error detail was saved for this earlier run."}</p>}
           <div className="commit-activity-meta"><span title={activity.commitSha}>Commit {shortSha(activity.commitSha)}</span><span>Committed {date(activity.committedAt)}</span><span>Push received {date(activity.pushedAt)}</span><span>+{number(activity.addedLines)} / −{number(activity.deletedLines)} lines</span></div>
           <div className="commit-impact"><span className="quality-pill warning">+{number(activity.introducedIssues)} introduced</span><span className="quality-pill success">−{number(activity.fixedIssues)} fixed</span><span className="quality-pill neutral">{number(activity.remainingIssues)} remaining</span></div>
           <div className="commit-files">{changedFiles(activity).length ? changedFiles(activity).map(file => <span key={file}>{file}</span>) : <span>No changed-file details supplied by GitHub.</span>}</div>

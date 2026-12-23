@@ -146,6 +146,95 @@
     background: #269b58
 }
 
+.developer-weekly-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 999px;
+    background: rgba(22, 163, 74, .1);
+    color: #15803d;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap
+}
+
+.developer-weekly-trend.is-down {
+    background: rgba(220, 38, 38, .1);
+    color: #b91c1c
+}
+
+.developer-weekly-chart {
+    height: 142px;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
+    padding: 8px 4px 0
+}
+
+.developer-weekly-day {
+    display: grid;
+    grid-template-rows: 18px 1fr 18px;
+    justify-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 11px
+}
+
+.developer-weekly-day>strong {
+    color: var(--text-primary);
+    font-size: 11px
+}
+
+.developer-weekly-bar-track {
+    width: min(100%, 30px);
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--surface-secondary)
+}
+
+.developer-weekly-bar-track span {
+    width: 100%;
+    border-radius: 6px;
+    background: #269b58;
+    transition: height .2s ease
+}
+
+.developer-weekly-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px
+}
+
+.developer-weekly-stats>div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 9px;
+    background: var(--surface-secondary)
+}
+
+.developer-weekly-stats span {
+    color: var(--text-secondary);
+    font-size: 11px
+}
+
+.developer-weekly-stats strong {
+    color: var(--text-primary);
+    font-size: 20px
+}
+
+.developer-weekly-stats small {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 400
+}
+
 .developer-two-column {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -165,14 +254,12 @@
     font-size: 20px
 }
 
-.developer-repo-list,
-.developer-recent-list {
+.developer-repo-list {
     display: flex;
     flex-direction: column
 }
 
-.developer-repo-row,
-.developer-recent-row {
+.developer-repo-row {
     display: flex;
     align-items: center;
     gap: 15px;
@@ -184,28 +271,6 @@
 
 .developer-repo-row strong {
     margin-right: auto
-}
-
-.developer-recent-row {
-    justify-content: flex-start
-}
-
-.developer-recent-row div {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0
-}
-
-.developer-recent-row strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap
-}
-
-.developer-recent-row span {
-    font-size: 12px;
-    color: var(--text-secondary)
 }
 
 .developer-note {
@@ -227,5 +292,17 @@
 
     .developer-filter select {
         width: 100%
+    }
+
+    .developer-weekly-panel .developer-panel-heading {
+        align-items: flex-start
+    }
+
+    .developer-weekly-trend {
+        font-size: 11px
+    }
+
+    .developer-weekly-stats {
+        grid-template-columns: 1fr
     }
 }

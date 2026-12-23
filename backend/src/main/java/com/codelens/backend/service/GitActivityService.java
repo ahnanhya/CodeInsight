@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
@@ -18,6 +20,8 @@ import java.util.*;
 
 @Service
 public class GitActivityService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GitActivityService.class);
 
     private final GitCommitActivityRepository repository;
     private final GitHubService github;
@@ -148,12 +152,15 @@ public class GitActivityService {
                 activity.setFixedIssues(previousForBranch == null ? 0 : fixed.size());
                 activity.setRemainingIssues(current.size());
                 activity.setAnalysisStatus(previousForBranch == null ? "BASELINE" : "COMPLETED");
+                activity.setAnalysisError(null);
             } catch (Exception ex) {
                 activity.setAnalysisStatus("FAILED");
+                activity.setAnalysisError(analysisError(ex));
                 activity.setFindingFingerprints(write(old));
                 activity.setIntroducedIssues(0);
                 activity.setFixedIssues(0);
                 activity.setRemainingIssues(old.size());
+                LOGGER.error("Code analysis failed for commit {} in {}", sha, full, ex);
             }
             previousForBranch = repository.save(activity);
         }
@@ -261,6 +268,15 @@ public class GitActivityService {
 
     private String normal(String s) {
         return s == null ? "" : s.replaceAll("\s+", " ").trim();
+    }
+
+    private String analysisError(Exception ex) {
+        String message = ex.getMessage();
+        if (message == null || message.isBlank()) {
+            message = ex.getClass().getSimpleName();
+        }
+        message = message.replaceAll("[\\r\\n\\t]+", " ").trim();
+        return message.length() > 500 ? message.substring(0, 500) : message;
     }
 
     private void addPaths(List<String> out, Object v) {

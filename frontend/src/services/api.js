@@ -61,6 +61,11 @@ export const getAllFindings = () =>
 export const getMyRepositories = () =>
   api.get("/repositories");
 
+export const getRepositoryFindings = (repositoryName) =>
+  api.get("/findings/repository", {
+    params: { repositoryName },
+  });
+
 export const analyzeConnectedRepository = (id, branch) =>
   api.post(`/repositories/${id}/analyze`, null, {
     params: branch ? { branch } : {},
