@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+
 import {
   LayoutDashboard,
   GitPullRequest,
@@ -10,22 +11,61 @@ import {
   Code2,
   FolderGit2,
   Users,
-  Activity
+  Activity,
+  ShieldCheck
 } from "lucide-react";
 
 const menuItems = [
-  { name: "Dashboard", path: "/", icon: LayoutDashboard },
-  { name: "Pull Requests", path: "/pull-requests", icon: GitPullRequest },
-  { name: "Repositories", path: "/repositories", icon: FolderGit2 },
-  { name: "Team Quality", path: "/team-quality", icon: Users },
-  { name: "Code Findings", path: "/findings", icon: Bug },
-  { name: "AI Recommendations", path: "/recommendations", icon: Sparkles },
-  { name: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },
-  { name: "Developer Activity", path: "/developer-activity", icon: Activity }
+  {
+    name: "Dashboard",
+    path: "/",
+    icon: LayoutDashboard
+  },
+  {
+    name: "Pull Requests",
+    path: "/pull-requests",
+    icon: GitPullRequest
+  },
+  {
+    name: "Repositories",
+    path: "/repositories",
+    icon: FolderGit2
+  },
+  {
+    name: "Team Quality",
+    path: "/team-quality",
+    icon: Users
+  },
+  {
+    name: "Code Findings",
+    path: "/findings",
+    icon: Bug
+  },
+  {
+    name: "AI Recommendations",
+    path: "/recommendations",
+    icon: Sparkles
+  },
+  {
+    name: "Security Intelligence",
+    path: "/security",
+    icon: ShieldCheck
+  },
+  {
+    name: "Analytics",
+    path: "/analytics",
+    icon: ChartNoAxesCombined
+  },
+  {
+    name: "Developer Activity",
+    path: "/developer-activity",
+    icon: Activity
+  }
 ];
 
 function Sidebar({ collapsed }) {
   const [hovered, setHovered] = useState(false);
+
   const minimized = collapsed && !hovered;
 
   return (
@@ -56,7 +96,9 @@ function Sidebar({ collapsed }) {
       </div>
 
       {!minimized && (
-        <div className="sidebar-section-label">WORKSPACE</div>
+        <div className="sidebar-section-label">
+          WORKSPACE
+        </div>
       )}
 
       <nav className="sidebar-nav">
@@ -74,7 +116,10 @@ function Sidebar({ collapsed }) {
               }
             >
               <Icon size={19} />
-              {!minimized && <span>{item.name}</span>}
+
+              {!minimized && (
+                <span>{item.name}</span>
+              )}
             </NavLink>
           );
         })}

@@ -8,8 +8,7 @@ const api = axios.create({
   },
 });
 
-// Automatically attach the JWT token to every API request.
-
+// Attach JWT authentication to API requests.
 api.interceptors.request.use(
   (config) => {
     const token = sessionStorage.getItem("codelens_token");
@@ -22,27 +21,16 @@ api.interceptors.request.use(
       ? `Bearer ${token}`
       : undefined;
 
-
-    console.log("[AUTH DEBUG]", {
-      method: config.method,
-      url: config.url,
-      tokenExists: !!token,
-      headerMatchesStorage:
-        config.headers.Authorization === `Bearer ${token}`,
-      tokenLength: token?.length,
-      headerLength: config.headers.Authorization?.length
-    });
-
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-
-
+// Dashboard
 export const getDashboardStats = () =>
   api.get("/dashboard/stats");
 
+// Code reviews
 export const getAllReviews = () =>
   api.get("/reviews");
 
@@ -55,6 +43,7 @@ export const createReview = (review) =>
 export const deleteReview = (id) =>
   api.delete(`/reviews/${id}`);
 
+// Code findings
 export const getAllFindings = () =>
   api.get("/findings");
 
@@ -66,11 +55,13 @@ export const getRepositoryFindings = (repositoryName) =>
     params: { repositoryName },
   });
 
+// Repository analysis
 export const analyzeConnectedRepository = (id, branch) =>
   api.post(`/repositories/${id}/analyze`, null, {
     params: branch ? { branch } : {},
   });
 
+// Analytics
 export const getIssueTypeAnalytics = () =>
   api.get("/analytics/issue-types");
 
@@ -82,7 +73,39 @@ export const getQualityTrends = (repositoryName = "") =>
     params: repositoryName ? { repositoryName } : {},
   });
 
-export const analyzePullRequest = (reviewId, pullRequestNumber) =>
-  api.post(`/github/analyze/${reviewId}/${pullRequestNumber}`);
+// GitHub pull request analysis
+export const analyzePullRequest = (
+  reviewId,
+  pullRequestNumber
+) =>
+  api.post(
+    `/github/analyze/${reviewId}/${pullRequestNumber}`
+  );
+
+// ======================================
+// REPOSITORY SECURITY INTELLIGENCE
+// ======================================
+
+// Run security scan
+export const scanRepositorySecurity = (repositoryId, branch) =>
+  api.post(
+    `/security/repositories/${repositoryId}/scan`,
+    null,
+    {
+      params: branch ? { branch } : {},
+    }
+  );
+
+// Get latest security scan
+export const getLatestSecurityScan = (repositoryId) =>
+  api.get(
+    `/security/repositories/${repositoryId}/latest`
+  );
+
+// Get previous security scan history
+export const getSecurityScanHistory = (repositoryId) =>
+  api.get(
+    `/security/repositories/${repositoryId}/history`
+  );
 
 export default api;

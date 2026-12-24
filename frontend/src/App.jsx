@@ -11,6 +11,7 @@ import PullRequests from "./pages/PullRequests";
 import Findings from "./pages/Findings";
 import Recommendations from "./pages/Recommendations";
 import Analytics from "./pages/Analytics";
+import Security from "./pages/Security";
 
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -20,7 +21,6 @@ import Settings from "./pages/Settings";
 
 import Repositories from "./pages/Repositories";
 import TeamQuality from "./pages/TeamQuality";
-
 import DeveloperActivity from "./pages/DeveloperActivity";
 
 import api from "./services/api";
@@ -33,7 +33,6 @@ function AppLayout() {
     () => localStorage.getItem("codelens-theme") || "light"
   );
 
-  // Load the user's saved theme from the backend.
   useEffect(() => {
     let active = true;
 
@@ -47,9 +46,7 @@ function AppLayout() {
         setTheme(savedTheme);
         localStorage.setItem("codelens-theme", savedTheme);
       })
-      .catch(() => {
-        // Keep the locally saved theme if the request fails.
-      });
+      .catch(() => {});
 
     return () => {
       active = false;
@@ -61,7 +58,9 @@ function AppLayout() {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(current => current === "light" ? "dark" : "light");
+    setTheme(current =>
+      current === "light" ? "dark" : "light"
+    );
   };
 
   return (
@@ -69,18 +68,46 @@ function AppLayout() {
       <Sidebar collapsed />
 
       <main className="main-area sidebar-collapsed">
-        <Topbar theme={theme} onToggleTheme={toggleTheme} />
+        <Topbar
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
 
         <Routes>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/pull-requests" element={<PullRequests />} />
+
+          <Route
+            path="/pull-requests"
+            element={<PullRequests />}
+          />
+
           <Route path="/findings" element={<Findings />} />
-          <Route path="/recommendations" element={<Recommendations />} />
+
+          <Route
+            path="/recommendations"
+            element={<Recommendations />}
+          />
+
           <Route path="/analytics" element={<Analytics />} />
+
+          <Route path="/security" element={<Security />} />
+
           <Route path="/account" element={<Account />} />
-          <Route path="/repositories" element={<Repositories />} />
-          <Route path="/team-quality" element={<TeamQuality />} />
-          <Route path="/developer-activity" element={<DeveloperActivity />} />
+
+          <Route
+            path="/repositories"
+            element={<Repositories />}
+          />
+
+          <Route
+            path="/team-quality"
+            element={<TeamQuality />}
+          />
+
+          <Route
+            path="/developer-activity"
+            element={<DeveloperActivity />}
+          />
 
           <Route
             path="/settings"
