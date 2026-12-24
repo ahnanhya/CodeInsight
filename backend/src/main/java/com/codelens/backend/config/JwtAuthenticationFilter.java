@@ -1,3 +1,4 @@
+
 package com.codelens.backend.config;
 
 import java.io.IOException;
@@ -31,40 +32,58 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
 
-        String authorizationHeader = request.getHeader("Authorization");
+        String header = request.getHeader("Authorization");
 
-        if (authorizationHeader == null
-                || !authorizationHeader.startsWith("Bearer ")) {
+        System.out.println("========== JWT FILTER ==========");
+        System.out.println("Request: " + request.getRequestURI());
+        System.out.println("Authorization present: " + (header != null));
+        System.out.println("Bearer format: "
+                + (header != null && header.startsWith("Bearer ")));
+
+        if (header == null || !header.startsWith("Bearer ")) {
+            System.out.println("RESULT: No Bearer token received");
             filterChain.doFilter(request, response);
             return;
         }
 
-        String token = authorizationHeader.substring(7);
+        String token = header.substring(7).trim();
+        System.out.println("Token length: " + token.length());
 
         try {
             String email = jwtService.extractEmail(token);
+            boolean valid = email != null
+                    && jwtService.isTokenValid(token, email);
 
-            if (email != null
+            System.out.println("JWT parsed successfully: true");
+            System.out.println("JWT validation successful: " + valid);
+
+            if (valid
                     && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                if (jwtService.isTokenValid(token, email)) {
-                    var principal = User.withUsername(email)
-                            .password("")
-                            .authorities("ROLE_USER")
-                            .build();
+                var principal = User.withUsername(email)
+                        .password("")
+                        .authorities("ROLE_USER")
+                        .build();
 
-                    var authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    principal, null, principal.getAuthorities());
+                var authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                principal, null, principal.getAuthorities());
 
-                    authentication.setDetails(
-                            new WebAuthenticationDetailsSource().buildDetails(request));
+                authentication.setDetails(
+                        new WebAuthenticationDetailsSource().buildDetails(request));
 
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
-                }
+                SecurityContextHolder.getContext()
+                        .setAuthentication(authentication);
+
+                System.out.println("RESULT: Authentication established");
+            } else {
+                System.out.println("RESULT: Authentication not established");
             }
+
         } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
+            System.out.println("JWT VALIDATION FAILED: "
+                    + ex.getClass().getSimpleName());
+
             SecurityContextHolder.clearContext();
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
