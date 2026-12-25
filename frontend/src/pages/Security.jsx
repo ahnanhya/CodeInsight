@@ -12,6 +12,7 @@ import {
   ScanSearch,
 } from "lucide-react";
 import api from "../services/api";
+import { formatRecommendation } from "../utils/formatRecommendation";
 import "./Security.css";
 
 function getErrorMessage(error) {
@@ -415,7 +416,10 @@ export default function Security() {
 
                       {finding.recommendation && (
                         <div className="security-recommendation">
-                          <strong>Recommendation:</strong> {finding.recommendation}
+                          <strong>Recommendation:</strong>{" "}
+                          <span title={finding.recommendation}>
+                            {formatRecommendation(finding.recommendation)}
+                          </span>
                         </div>
                       )}
                     </div>

@@ -1,6 +1,5 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import axios from "axios";
 import {
   Bot,
   X,
@@ -12,9 +11,8 @@ import {
   LoaderCircle
 } from "lucide-react";
 
+import api from "../services/api";
 import "./AIChatWidget.css";
-
-const CHAT_API = "http://localhost:8080/api/chat";
 
 function AIChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -31,11 +29,9 @@ function AIChatWidget() {
   // Load conversation history
   const loadConversations = useCallback(async () => {
     try {
-      const response = await axios.get(
-        `${CHAT_API}/conversations`
-      );
+      const response = await api.get("/chat/conversations");
 
-      setConversations(response.data);
+      setConversations(Array.isArray(response.data) ? response.data : []);
     } catch {
       setError("Could not load chat history.");
     }
@@ -61,9 +57,7 @@ function AIChatWidget() {
     try {
       setError("");
 
-      const response = await axios.post(
-        `${CHAT_API}/conversations`
-      );
+      const response = await api.post("/chat/conversations");
 
       const conversation = response.data;
 
@@ -89,8 +83,8 @@ function AIChatWidget() {
     try {
       setError("");
 
-      const response = await axios.get(
-        `${CHAT_API}/conversations/${conversation.id}/messages`
+      const response = await api.get(
+        `/chat/conversations/${conversation.id}/messages`
       );
 
       setActiveConversation(conversation);
@@ -139,8 +133,8 @@ function AIChatWidget() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        `${CHAT_API}/conversations/${conversation.id}/messages`,
+      const response = await api.post(
+        `/chat/conversations/${conversation.id}/messages`,
         {
           message: text
         }
@@ -178,9 +172,7 @@ function AIChatWidget() {
     }
 
     try {
-      await axios.delete(
-        `${CHAT_API}/conversations/${conversationId}`
-      );
+      await api.delete(`/chat/conversations/${conversationId}`);
 
       setConversations((previous) =>
         previous.filter(

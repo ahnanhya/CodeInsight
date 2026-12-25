@@ -10,6 +10,8 @@ import com.codelens.backend.entity.CodeReview;
 
 public interface CodeReviewRepository extends JpaRepository<CodeReview, Long> {
 
+    List<CodeReview> findAllByOrderByCreatedAtDescIdDesc();
+
     List<CodeReview> findByStatusIgnoreCaseAndQualityScoreIsNotNullOrderByCreatedAtAsc(
             String status);
 
@@ -30,6 +32,14 @@ public interface CodeReviewRepository extends JpaRepository<CodeReview, Long> {
             Integer pullRequestNumber);
 
     Optional<CodeReview> findFirstByRepositoryNameIgnoreCaseAndPullRequestNumberIsNullAndStatusIgnoreCaseOrderByCreatedAtDescIdDesc(
+            String repositoryName,
+            String status);
+
+    Optional<CodeReview> findFirstByRepositoryNameIgnoreCaseAndStatusIgnoreCaseAndPullRequestNumberIsNullOrderByCreatedAtDescIdDesc(
+            String repositoryName,
+            String status);
+
+    List<CodeReview> findAllByRepositoryNameIgnoreCaseAndStatusIgnoreCaseAndPullRequestNumberIsNullOrderByCreatedAtDescIdDesc(
             String repositoryName,
             String status);
 }

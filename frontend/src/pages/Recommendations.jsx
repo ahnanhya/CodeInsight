@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Sparkles, RefreshCw } from "lucide-react";
 import { getAllFindings } from "../services/api";
 import { groupFindings } from "../utils/findingGroups";
+import { formatRecommendation } from "../utils/formatRecommendation";
 
 function Recommendations() {
   const [findings, setFindings] = useState([]);
@@ -89,7 +90,9 @@ function Recommendations() {
                   <Sparkles size={17} />
                   AI Suggested Improvement
                 </div>
-                <p>{finding.aiRecommendation}</p>
+                <p title={finding.aiRecommendation}>
+                  {formatRecommendation(finding.aiRecommendation)}
+                </p>
               </div>
 
               <div className="finding-meta">

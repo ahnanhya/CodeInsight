@@ -38,11 +38,12 @@ public class OllamaAIService {
                 Description: %s
                 Severity: %s
 
-                Provide:
-                1. A simple explanation of why this is a problem.
-                2. A practical recommendation to fix it.
+                Respond in exactly 2 short sentences:
+                1. State why this is a problem.
+                2. Give one practical fix.
 
-                Keep the answer clear and concise.
+                Do not include headings, lists, examples, code blocks, or markdown.
+                Keep the complete answer under 180 characters.
                 """.formatted(issueType, description, severity);
 
         Map<?, ?> response = restClient.post()

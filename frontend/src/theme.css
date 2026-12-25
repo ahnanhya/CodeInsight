@@ -568,9 +568,23 @@
     padding: 0 14px;
   }
 
-  .app-layout .topbar-search,
   .app-layout .profile div {
     display: none;
+  }
+
+  .app-layout .topbar-search {
+    display: flex;
+    width: min(42vw, 190px);
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .app-layout .topbar-search input {
+    width: 100%;
+  }
+
+  .app-layout .topbar-search-results {
+    right: -70px;
   }
 
   .app-layout .topbar-actions {

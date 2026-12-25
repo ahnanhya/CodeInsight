@@ -26,6 +26,22 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401) {
+      sessionStorage.removeItem("codelens_token");
+      sessionStorage.removeItem("codelens_user");
+
+      if (window.location.pathname !== "/login") {
+        window.location.assign("/login");
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 // Dashboard
 export const getDashboardStats = () =>
   api.get("/dashboard/stats");

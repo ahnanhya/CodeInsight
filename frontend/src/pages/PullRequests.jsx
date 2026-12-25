@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { GitPullRequest, Play, RefreshCw } from "lucide-react";
 import {
   getAllReviews,
@@ -27,13 +28,20 @@ function getAnalysisErrorMessage(error) {
 }
 
 function PullRequests() {
+  const location = useLocation();
   const [repository, setRepository] = useState("ahnanhya/CodeInsight");
   const [prNumber, setPrNumber] = useState("1");
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const globalSearch = String(location.state?.globalSearch || "").toLowerCase();
   const recentReviews = [...reviews]
+    .filter((review) => !globalSearch || [
+      review.repositoryName,
+      review.pullRequestNumber,
+      review.status,
+    ].some((value) => String(value || "").toLowerCase().includes(globalSearch)))
     .sort((a, b) => {
       const aCreatedAt = Date.parse(a.createdAt || "");
       const bCreatedAt = Date.parse(b.createdAt || "");

@@ -129,6 +129,10 @@
   gap: 20px;
 }
 
+.topbar-search-container {
+  position: relative;
+}
+
 .topbar-search {
   display: flex;
   gap: 9px;
@@ -139,6 +143,111 @@
   padding: 10px 13px;
   color: #8d94aa;
   font-size: 11px;
+}
+
+.topbar-search input {
+  width: 185px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.topbar-search input::placeholder {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.topbar-search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: min(390px, calc(100vw - 28px));
+  max-height: min(430px, calc(100vh - 110px));
+  overflow-y: auto;
+  border: 1px solid var(--border-color, #2c3143);
+  border-radius: 10px;
+  background: var(--surface, #151925);
+  box-shadow: 0 12px 32px rgba(15, 18, 30, 0.2);
+}
+
+.topbar-search-message {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px;
+  color: var(--text-secondary, #a0a6ba);
+  font-size: 12px;
+}
+
+.topbar-search-message.error {
+  color: #d94b50;
+}
+
+.topbar-search-spinner {
+  animation: topbar-search-spin 0.9s linear infinite;
+}
+
+@keyframes topbar-search-spin {
+  to { transform: rotate(360deg); }
+}
+
+.topbar-search-result {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 0;
+  border-bottom: 1px solid var(--border-color, #2c3143);
+  background: transparent;
+  color: var(--text-primary, #e8eaf3);
+  text-align: left;
+  cursor: pointer;
+}
+
+.topbar-search-result:last-child {
+  border-bottom: 0;
+}
+
+.topbar-search-result:hover,
+.topbar-search-result:focus-visible {
+  outline: 0;
+  background: var(--surface-secondary, #191e2b);
+}
+
+.topbar-search-result-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.topbar-search-result-copy strong,
+.topbar-search-result-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-search-result-copy strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.topbar-search-result-copy small {
+  color: var(--text-secondary, #a0a6ba);
+  font-size: 10px;
+}
+
+.topbar-search-result-type {
+  flex: 0 0 auto;
+  color: var(--accent, #a18bff);
+  font-size: 10px;
 }
 
 .icon-button {
@@ -681,7 +790,7 @@ td {
   font-size: 11px;
   line-height: 1.8;
   color: #c0c4d3;
-  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .line-label {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   ChevronDown,
   ChevronUp,
@@ -48,10 +49,13 @@ function formatConnectedDate(value) {
 }
 
 export default function Repositories() {
+  const location = useLocation();
   const [owner, setOwner] = useState("");
   const [repoName, setRepoName] = useState("");
   const [repositories, setRepositories] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(
+    () => location.state?.globalSearch || ""
+  );
   const [expandedRepositoryId, setExpandedRepositoryId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Bug, RefreshCw, Search } from "lucide-react";
 import {
   getMyRepositories,
@@ -7,10 +8,13 @@ import {
 import { groupFindings } from "../utils/findingGroups";
 
 function Findings() {
+  const location = useLocation();
   const [findings, setFindings] = useState([]);
   const [repositories, setRepositories] = useState([]);
   const [selectedRepository, setSelectedRepository] = useState("ALL");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(
+    () => location.state?.globalSearch || ""
+  );
   const [severity, setSeverity] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

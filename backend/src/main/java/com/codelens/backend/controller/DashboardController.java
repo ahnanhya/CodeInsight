@@ -1,8 +1,11 @@
 
 package com.codelens.backend.controller;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,16 +36,44 @@ public class DashboardController {
     @GetMapping("/stats")
     public Map<String, Object> getDashboardStats() {
 
-        List<CodeReview> reviews = codeReviewRepository.findAll();
+        List<CodeReview> reviews = codeReviewRepository.findAllByOrderByCreatedAtDescIdDesc();
         List<CodeFinding> findings = codeFindingRepository.findAll();
+        Set<String> countedReviewScopes = new HashSet<>();
+        Set<Long> latestCompletedReviewIds = new HashSet<>();
 
         double totalScore = 0;
         int scoredReviews = 0;
+        int totalFindings = 0;
 
         for (CodeReview review : reviews) {
+            if (!"COMPLETED".equalsIgnoreCase(review.getStatus())) {
+                continue;
+            }
+
+            String repositoryName = review.getRepositoryName();
+            String scope = repositoryName == null
+                    ? "review:" + review.getId()
+                    : repositoryName.trim().toLowerCase(Locale.ROOT);
+            scope += review.getPullRequestNumber() == null
+                    ? "|repository"
+                    : "|pr:" + review.getPullRequestNumber();
+            if (!countedReviewScopes.add(scope)) {
+                continue;
+            }
+
+            if (review.getId() != null) {
+                latestCompletedReviewIds.add(review.getId());
+            }
             if (review.getQualityScore() != null) {
                 totalScore += review.getQualityScore();
                 scoredReviews++;
+            }
+        }
+
+        for (CodeFinding finding : findings) {
+            if (finding.getCodeReview() != null
+                    && latestCompletedReviewIds.contains(finding.getCodeReview().getId())) {
+                totalFindings++;
             }
         }
 
@@ -51,8 +82,8 @@ public class DashboardController {
                 : 0.0;
 
         return Map.of(
-                "totalReviews", reviews.size(),
-                "totalFindings", findings.size(),
+                "totalReviews", latestCompletedReviewIds.size(),
+                "totalFindings", totalFindings,
                 "averageQualityScore", averageQualityScore
         );
     }
