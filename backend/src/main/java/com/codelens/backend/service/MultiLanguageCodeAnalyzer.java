@@ -76,6 +76,11 @@ public class MultiLanguageCodeAnalyzer {
     private static final Pattern HARDCODED_SECRET_CODE = Pattern.compile(
             "(?i)\\b(?:password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token)\\b"
                     + "\\s*[:=]\\s*[\"']([^\"']{4,})[\"']");
+    private static final Pattern JAVA_RUNTIME_EXEC = Pattern.compile("\\bRuntime\\s*\\.\\s*getRuntime\\s*\\(\\s*\\)\\s*\\.\\s*exec\\s*\\(");
+    private static final Pattern JAVA_UNSAFE_DESERIALIZATION = Pattern.compile("\\bObjectInputStream\\b|\\.\\s*readObject\\s*\\(");
+    private static final Pattern JAVA_WEAK_CRYPTO = Pattern.compile("(?i)\\b(?:MD5|SHA-?1)\\b");
+    private static final Pattern JAVA_TLS_TRUST_ALL = Pattern.compile("(?i)\\b(?:trustAllCerts|ALLOW_ALL_HOSTNAME_VERIFIER|NoopHostnameVerifier)\\b");
+    private static final Pattern JAVA_SQL_CONCAT = Pattern.compile("(?is)\\b(?:createStatement|prepareStatement|createQuery|nativeQuery)\\s*\\([^;]{0,300}(?:\\+\\s*[A-Za-z_$]|String\\.format\\s*\\()");
 
     private final JavaCodeAnalyzer javaCodeAnalyzer;
 
@@ -126,6 +131,7 @@ public class MultiLanguageCodeAnalyzer {
         List<CodeFinding> findings;
         if ("JAVA".equals(language)) {
             findings = analyzeJava(filePath, safeSource);
+            addJavaSecurityFindings(findings, filePath, safeSource);
         } else {
             findings = analyzeSource(language, filePath, safeSource);
         }
@@ -134,6 +140,25 @@ public class MultiLanguageCodeAnalyzer {
             finding.setFileName(filePath);
         }
         return findings;
+    }
+
+
+    private void addJavaSecurityFindings(List<CodeFinding> findings, String filePath, String source) {
+        addMatches(findings, "JAVA", filePath, source, JAVA_RUNTIME_EXEC,
+                "JAVA_OS_COMMAND_EXECUTION", "Runtime.exec is used to invoke an operating-system command (CWE-78).",
+                1, "HIGH", "Avoid building shell commands from application data; use a safe process API with fixed arguments and strict input validation.");
+        addMatches(findings, "JAVA", filePath, source, JAVA_UNSAFE_DESERIALIZATION,
+                "JAVA_UNSAFE_DESERIALIZATION", "Java native deserialization can instantiate attacker-controlled object graphs (CWE-502).",
+                1, "HIGH", "Do not deserialize untrusted Java object streams. Prefer a constrained data format and validate types and input size.");
+        addMatches(findings, "JAVA", filePath, source, JAVA_WEAK_CRYPTO,
+                "JAVA_WEAK_CRYPTOGRAPHY", "MD5 or SHA-1 appears in source and may be used for security-sensitive hashing.",
+                1, "MEDIUM", "Use SHA-256 or a modern password-hashing algorithm appropriate to the use case.");
+        addMatches(findings, "JAVA", filePath, source, JAVA_TLS_TRUST_ALL,
+                "JAVA_TLS_VALIDATION_BYPASS", "A trust-all or permissive hostname-verification pattern may disable TLS identity checks (CWE-295).",
+                1, "HIGH", "Use the platform trust store and normal hostname verification; never trust all certificates in production.");
+        addMatches(findings, "JAVA", filePath, source, JAVA_SQL_CONCAT,
+                "JAVA_POSSIBLE_SQL_INJECTION", "SQL or query text appears to be assembled using string concatenation or formatting (CWE-89).",
+                1, "HIGH", "Use prepared statements or parameter binding instead of concatenating untrusted values into query text.");
     }
 
     private List<CodeFinding> analyzeJava(String filePath, String source) throws IOException {

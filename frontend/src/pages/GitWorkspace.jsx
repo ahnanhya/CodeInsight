@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { GitBranch, GitCommitHorizontal, GitPullRequestArrow, RefreshCw, FolderGit2 } from "lucide-react";
-import api, { getGitBranches, getGitTree, getGitFile, commitGitFiles } from "../services/api";
+import { GitBranch, GitCommitHorizontal, GitPullRequestArrow, RefreshCw, FolderGit2, Plus, Trash2, ShieldCheck } from "lucide-react";
+import api, { getGitBranches, getGitTree, getGitFile, commitGitFiles, createGitBranch, deleteGitBranch } from "../services/api";
 import "./GitWorkspace.css";
 
 const messageOf = (error) => error.response?.data?.message || error.response?.data?.error || error.message || "GitHub operation failed.";
@@ -19,6 +19,8 @@ export default function GitWorkspace() {
   const [loadingFile, setLoadingFile] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [newBranchName, setNewBranchName] = useState("");
+  const [showBranchCreate, setShowBranchCreate] = useState(false);
 
   const selectedRepo = repositories.find((repo) => String(repo.id) === String(repositoryId));
   const changed = content !== originalContent && Boolean(selectedPath);
@@ -65,8 +67,40 @@ export default function GitWorkspace() {
     try {
       const { data } = await commitGitFiles(repositoryId, { branch, message: commitMessage.trim(), files: { [selectedPath]: content } });
       setOriginalContent(content); setCommitMessage("");
-      setNotice(`${data.message} Commit: ${data.commitSha?.slice(0, 7)}`);
+      const analysisNotice = `${data.message} Commit: ${data.commitSha?.slice(0, 7)}. ${data.analysisStatus === "COMPLETED" ? `Post-push analysis completed: ${data.analysisFindingCount} findings, quality score ${data.analysisQualityScore}.` : data.analysisMessage || "Post-push analysis did not complete."}`;
       await pullLatest(repositoryId, branch);
+      setNotice(analysisNotice);
+    } catch (err) { setError(messageOf(err)); }
+    finally { setBusy(false); }
+  }
+
+
+  async function handleCreateBranch(event) {
+    event.preventDefault();
+    const name = newBranchName.trim();
+    if (!name || !branch) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const { data } = await createGitBranch(repositoryId, { name, sourceBranch: branch });
+      const refreshed = await getGitBranches(repositoryId);
+      setBranches(refreshed.data || []); setNewBranchName(""); setShowBranchCreate(false);
+      setNotice(`${data.message} ${name} is ready. Select it from the branch list to work on it.`);
+    } catch (err) { setError(messageOf(err)); }
+    finally { setBusy(false); }
+  }
+
+  async function handleDeleteBranch() {
+    if (!branch || !selectedRepo || branch === selectedRepo.defaultBranch) return;
+    if (!window.confirm(`Delete branch ${branch} from GitHub? This cannot be undone from CodeInsight.`)) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const { data } = await deleteGitBranch(repositoryId, branch);
+      const refreshed = await getGitBranches(repositoryId);
+      setBranches(refreshed.data || []);
+      const fallback = refreshed.data?.find((item) => item.name === selectedRepo.defaultBranch)?.name || refreshed.data?.[0]?.name || "";
+      setBranch(fallback); setSelectedPath(""); setContent(""); setOriginalContent("");
+      if (fallback) await pullLatest(repositoryId, fallback);
+      setNotice(data.message);
     } catch (err) { setError(messageOf(err)); }
     finally { setBusy(false); }
   }
@@ -102,9 +136,11 @@ export default function GitWorkspace() {
     <section className="git-toolbar">
       <label>Repository<select value={repositoryId} onChange={(e) => changeRepository(e.target.value)}><option value="">Choose connected repository</option>{repositories.map((repo) => <option key={repo.id} value={repo.id}>{repo.fullName}</option>)}</select></label>
       <label><span><GitBranch size={14}/> Branch</span><select value={branch} onChange={(e) => changeBranch(e.target.value)} disabled={!branches.length}><option value="">Choose branch</option>{branches.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</select></label>
+      <div className="git-branch-actions"><button type="button" className="git-secondary" onClick={() => setShowBranchCreate((value) => !value)} disabled={!repositoryId || busy}><Plus size={15}/> New branch</button><button type="button" className="git-secondary git-delete-branch" onClick={handleDeleteBranch} disabled={!branch || !selectedRepo || branch === selectedRepo.defaultBranch || busy}><Trash2 size={15}/> Delete branch</button></div>
       <div className="git-branch-status"><FolderGit2 size={17}/><span>{supportedFiles.length} files in branch</span></div>
     </section>
-    {error && <p className="git-alert error">{error}</p>}{notice && <p className="git-alert success">{notice}</p>}
+    {showBranchCreate && <form className="git-create-branch" onSubmit={handleCreateBranch}><label>New branch name<input value={newBranchName} onChange={(e) => setNewBranchName(e.target.value)} placeholder="feature/branch-name" maxLength={150}/></label><span>Branch from: <strong>{branch}</strong></span><button type="submit" disabled={!newBranchName.trim() || busy}><Plus size={15}/> Create branch</button></form>}
+    {error && <p className="git-alert error">{error}</p>}{notice && <p className="git-alert success"><ShieldCheck size={15}/> {notice}</p>}
     {!repositories.length && <section className="git-empty">Connect a GitHub repository in the Repositories page before using Git Operations.</section>}
     <section className="git-editor-layout">
       <aside className="git-file-panel"><h2>Repository files</h2>{busy && !files.length ? <p>Loading…</p> : supportedFiles.length ? <div className="git-file-list">{supportedFiles.map((file) => <button key={file.path} className={selectedPath === file.path ? "selected" : ""} onClick={() => openFile(file.path)}>{file.path}</button>)}</div> : <p className="git-muted">Pull a branch to view its files.</p>}</aside>

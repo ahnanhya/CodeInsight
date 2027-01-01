@@ -607,3 +607,7 @@
     gap: 5px;
   }
 }
+
+.security-risk-factor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.security-risk-factor-grid article{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface)}.security-risk-factor-grid strong{font-size:12px}.security-risk-factor-grid span{font-size:11px;color:var(--text-secondary)}.security-risk-factor-grid b{font-size:12px;color:var(--accent)}.security-risk-recommendations{margin:15px 0 0;padding-left:20px;color:var(--text-secondary);font-size:12px;line-height:1.7}
+
+.security-finding-category{display:inline-block;margin:3px 0 7px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}

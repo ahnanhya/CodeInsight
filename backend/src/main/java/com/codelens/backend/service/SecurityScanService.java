@@ -80,27 +80,33 @@ public class SecurityScanService {
     }
 
     private Map<String, Object> buildScan(CodeReview review) {
-        List<CodeFinding> findings =
-                codeFindingRepository.findByCodeReviewId(review.getId());
-        List<Map<String, Object>> findingMaps = findings.stream()
-                .map(this::buildFinding)
-                .toList();
-
-        double quality = review.getQualityScore() == null
-                ? 0.0
-                : review.getQualityScore();
-        int riskScore = (int) Math.round(Math.max(0.0, Math.min(100.0, 100.0 - quality)));
-
+        List<CodeFinding> allFindings = codeFindingRepository.findByCodeReviewId(review.getId());
+        List<CodeFinding> securityFindings = allFindings.stream().filter(this::isSecurityFinding).toList();
+        List<Map<String, Object>> findingMaps = securityFindings.stream().map(this::buildFinding).toList();
+        int critical = count(securityFindings, "CRITICAL");
+        int high = count(securityFindings, "HIGH");
+        int medium = count(securityFindings, "MEDIUM");
+        int low = count(securityFindings, "LOW");
+        int riskScore = Math.min(100, critical * 25 + high * 12 + medium * 5 + low * 2);
         Map<String, Object> scan = new LinkedHashMap<>();
-        scan.put("id", review.getId());
-        scan.put("repositoryName", review.getRepositoryName());
+        scan.put("id", review.getId()); scan.put("repositoryName", review.getRepositoryName());
         scan.put("scannedAt", review.getCreatedAt());
-        scan.put("filesScanned", review.getAnalyzedLinesOfCode() == null
-                ? 0
-                : review.getAnalyzedLinesOfCode());
-        scan.put("riskScore", riskScore);
-        scan.put("findings", findingMaps);
+        scan.put("filesScanned", review.getAnalyzedLinesOfCode() == null ? 0 : review.getAnalyzedLinesOfCode());
+        scan.put("riskScore", riskScore); scan.put("criticalCount", critical); scan.put("highCount", high);
+        scan.put("mediumCount", medium); scan.put("lowCount", low);
+        scan.put("totalFindings", securityFindings.size()); scan.put("findings", findingMaps);
+        scan.put("analysisType", "Static source-pattern security analysis");
         return scan;
+    }
+
+    private int count(List<CodeFinding> items, String severity) {
+        return (int) items.stream().filter(item -> severity.equalsIgnoreCase(item.getSeverity())).count();
+    }
+
+    private boolean isSecurityFinding(CodeFinding finding) {
+        String value = ((finding.getIssueType() == null ? "" : finding.getIssueType()) + " "
+                + (finding.getDescription() == null ? "" : finding.getDescription())).toLowerCase(java.util.Locale.ROOT);
+        return value.matches("(?s).*(security|credential|secret|sql|injection|deserial|shell|command|tls|ssl|crypto|hash|unsafe|execution|permission|path traversal|xss|csrf|xxe|ldap|redirect|random|weak).*");
     }
 
     private Map<String, Object> buildFinding(CodeFinding finding) {
@@ -114,6 +120,18 @@ public class SecurityScanService {
         result.put("line", finding.getLineNumber());
         result.put("recommendation", finding.getAiRecommendation());
         result.put("language", finding.getLanguage());
+        String rule = finding.getIssueType() == null ? "" : finding.getIssueType().toUpperCase(java.util.Locale.ROOT);
+        result.put("category", rule.contains("CREDENTIAL") || rule.contains("SECRET") ? "Secrets"
+                : rule.contains("SQL") || rule.contains("INJECTION") ? "Injection"
+                : rule.contains("DESERIALIZATION") ? "Deserialization"
+                : rule.contains("COMMAND") || rule.contains("EXECUTION") ? "Command execution"
+                : rule.contains("CRYPTO") || rule.contains("TLS") ? "Cryptography / transport"
+                : "Unsafe coding pattern");
+        result.put("cwe", rule.contains("CREDENTIAL") ? "CWE-798"
+                : rule.contains("SQL") ? "CWE-89"
+                : rule.contains("DESERIALIZATION") ? "CWE-502"
+                : rule.contains("COMMAND") || rule.contains("EXECUTION") ? "CWE-78"
+                : rule.contains("TLS") ? "CWE-295" : null);
         return result;
     }
 }

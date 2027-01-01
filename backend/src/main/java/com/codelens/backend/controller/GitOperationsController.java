@@ -23,6 +23,15 @@ public class GitOperationsController {
     public ResponseEntity<List<Map<String, Object>>> branches(Authentication auth, @PathVariable Long id) {
         return ResponseEntity.ok(git.branches(auth.getName(), id));
     }
+    @PostMapping("/repositories/{id}/branches")
+    public ResponseEntity<Map<String, Object>> createBranch(Authentication auth, @PathVariable Long id,
+            @Valid @RequestBody BranchRequest request) {
+        return ResponseEntity.ok(git.createBranch(auth.getName(), id, request.name(), request.sourceBranch()));
+    }
+    @DeleteMapping("/repositories/{id}/branches")
+    public ResponseEntity<Map<String, Object>> deleteBranch(Authentication auth, @PathVariable Long id, @RequestParam String branch) {
+        return ResponseEntity.ok(git.deleteBranch(auth.getName(), id, branch));
+    }
     @GetMapping("/repositories/{id}/tree")
     public ResponseEntity<Map<String, Object>> tree(Authentication auth, @PathVariable Long id,
             @RequestParam String branch) {
@@ -38,6 +47,7 @@ public class GitOperationsController {
             @Valid @RequestBody CommitRequest request) {
         return ResponseEntity.ok(git.commit(auth.getName(), id, request.branch(), request.message(), request.files()));
     }
+    public record BranchRequest(@NotBlank @Size(max = 150) String name, @NotBlank String sourceBranch) { }
     public record CommitRequest(@NotBlank String branch, @NotBlank @Size(max = 200) String message,
             @NotEmpty @Size(max = 30) Map<String, String> files) { }
 }

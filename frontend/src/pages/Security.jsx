@@ -40,9 +40,9 @@ function severityClass(value) {
 }
 
 function riskLabel(score) {
-  if (score >= 70) return "Critical";
-  if (score >= 40) return "High";
-  if (score >= 15) return "Moderate";
+  if (score >= 75) return "Critical";
+  if (score >= 50) return "High";
+  if (score >= 25) return "Moderate";
   return "Low";
 }
 
@@ -50,6 +50,7 @@ export default function Security() {
   const [repositories, setRepositories] = useState([]);
   const [selectedRepositoryId, setSelectedRepositoryId] = useState("");
   const [scan, setScan] = useState(null);
+  const [riskAssessment, setRiskAssessment] = useState(null);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
@@ -87,6 +88,7 @@ export default function Security() {
   const loadScanData = useCallback(async (repositoryId) => {
     if (!repositoryId) {
       setScan(null);
+      setRiskAssessment(null);
       setHistory([]);
       return;
     }
@@ -94,16 +96,19 @@ export default function Security() {
     setError("");
 
     try {
-      const [latestResponse, historyResponse] = await Promise.all([
+      const [latestResponse, historyResponse, riskResponse] = await Promise.all([
         api.get(`/security/repositories/${repositoryId}/latest`),
         api.get(`/security/repositories/${repositoryId}/history`),
+        api.get(`/risk/repositories/${repositoryId}`),
       ]);
 
       setScan(latestResponse.data || null);
+      setRiskAssessment(riskResponse.data || null);
       setHistory(Array.isArray(historyResponse.data) ? historyResponse.data : []);
     } catch (err) {
       if (err?.response?.status === 404) {
         setScan(null);
+        setRiskAssessment(null);
         setHistory([]);
       } else {
         setError(getErrorMessage(err));
@@ -122,6 +127,7 @@ export default function Security() {
       loadScanData(selectedRepositoryId);
     } else {
       setScan(null);
+      setRiskAssessment(null);
       setHistory([]);
     }
   }, [selectedRepositoryId, loadScanData]);
@@ -174,7 +180,7 @@ export default function Security() {
     });
   }, [scan, search, severityFilter]);
 
-  const riskScore = Number(scan?.riskScore || 0);
+  const riskScore = Number(riskAssessment?.riskScore ?? scan?.riskScore ?? 0);
   const criticalCount = Number(scan?.criticalCount || 0);
   const highCount = Number(scan?.highCount || 0);
   const mediumCount = Number(scan?.mediumCount || 0);
@@ -329,6 +335,16 @@ export default function Security() {
             </article>
           </section>
 
+          {riskAssessment && (
+            <section className="security-section security-risk-factors">
+              <div className="security-section-heading"><div><h3>Risk assessment breakdown</h3><p>Weighted findings from the latest completed source analysis.</p></div><ShieldAlert size={20}/></div>
+              <div className="security-risk-factor-grid">
+                {(riskAssessment.riskFactors || []).map((factor, index) => <article key={`${factor.name}-${index}`}><strong>{factor.name}</strong><span>{factor.count !== undefined ? `${factor.count} finding(s) × weight ${factor.weight}` : factor.detail}</span>{factor.contribution !== undefined && <b>+{factor.contribution} risk points</b>}</article>)}
+              </div>
+              {riskAssessment.recommendations?.length > 0 && <ul className="security-risk-recommendations">{riskAssessment.recommendations.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+            </section>
+          )}
+
           <section className="security-section">
             <div className="security-section-heading">
               <div>
@@ -404,6 +420,7 @@ export default function Security() {
                         </span>
                       </div>
 
+                      {finding.category && <small className="security-finding-category">{finding.category}{finding.cwe ? ` · ${finding.cwe}` : ""}</small>}
                       <p>
                         {finding.message ||
                           finding.description ||

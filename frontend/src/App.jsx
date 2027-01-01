@@ -12,6 +12,8 @@ import Findings from "./pages/Findings";
 import Recommendations from "./pages/Recommendations";
 import Analytics from "./pages/Analytics";
 import Security from "./pages/Security";
+import CrossRepository from "./pages/CrossRepository";
+import GitWorkspace from "./pages/GitWorkspace";
 
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -91,6 +93,8 @@ function AppLayout() {
           <Route path="/analytics" element={<Analytics />} />
 
           <Route path="/security" element={<Security />} />
+          <Route path="/cross-repository" element={<CrossRepository />} />
+          <Route path="/git-workspace" element={<GitWorkspace />} />
 
           <Route path="/account" element={<Account />} />
 

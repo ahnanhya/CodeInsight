@@ -27,13 +27,15 @@ public class GitOperationsService {
     private final UserRepository users;
     private final ObjectMapper mapper;
     private final RestClient github;
+    private final RepositoryAnalysisService repositoryAnalysisService;
 
     public GitOperationsService(ConnectedRepositoryRepository repositories,
-            UserRepository users, ObjectMapper mapper,
+            UserRepository users, ObjectMapper mapper, RepositoryAnalysisService repositoryAnalysisService,
             @Value("${github.token:}") String token) {
         this.repositories = repositories;
         this.users = users;
         this.mapper = mapper;
+        this.repositoryAnalysisService = repositoryAnalysisService;
         RestClient.Builder builder = RestClient.builder().baseUrl("https://api.github.com")
                 .defaultHeader(HttpHeaders.ACCEPT, "application/vnd.github+json")
                 .defaultHeader("X-GitHub-Api-Version", "2022-11-28");
@@ -47,6 +49,32 @@ public class GitOperationsService {
         ConnectedRepository repo = ownedRepository(email, repositoryId);
         return github.get().uri("/repos/{owner}/{repo}/branches?per_page=100", repo.getOwner(), repo.getRepoName())
                 .retrieve().body(new ParameterizedTypeReference<>() {});
+    }
+
+
+    public Map<String, Object> createBranch(String email, Long repositoryId, String branchName, String sourceBranch) {
+        ConnectedRepository repo = ownedRepository(email, repositoryId);
+        String name = safeBranch(branchName);
+        String source = safeBranch(sourceBranch);
+        JsonNode sourceRef = github.get().uri("/repos/{o}/{r}/git/ref/heads/{ref}", repo.getOwner(), repo.getRepoName(), source)
+                .retrieve().body(JsonNode.class);
+        String sha = sourceRef.path("object").path("sha").asText();
+        ObjectNode body = mapper.createObjectNode();
+        body.put("ref", "refs/heads/" + name); body.put("sha", sha);
+        JsonNode created = github.post().uri("/repos/{o}/{r}/git/refs", repo.getOwner(), repo.getRepoName())
+                .body(body).retrieve().body(JsonNode.class);
+        return Map.of("message", "Branch created.", "branch", name, "sha", created.path("object").path("sha").asText());
+    }
+
+    public Map<String, Object> deleteBranch(String email, Long repositoryId, String branchName) {
+        ConnectedRepository repo = ownedRepository(email, repositoryId);
+        String name = safeBranch(branchName);
+        if (name.equals(repo.getDefaultBranch())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The repository default branch cannot be deleted here.");
+        }
+        github.delete().uri("/repos/{o}/{r}/git/refs/heads/{ref}", repo.getOwner(), repo.getRepoName(), name)
+                .retrieve().toBodilessEntity();
+        return Map.of("message", "Branch deleted.", "branch", name);
     }
 
     public Map<String, Object> tree(String email, Long repositoryId, String branch) {
@@ -113,9 +141,23 @@ public class GitOperationsService {
         ObjectNode update = mapper.createObjectNode(); update.put("sha", newCommit.path("sha").asText()); update.put("force", false);
         JsonNode updatedRef = github.patch().uri("/repos/{o}/{r}/git/refs/heads/{ref}", repo.getOwner(), repo.getRepoName(), ref)
                 .body(update).retrieve().body(JsonNode.class);
-        return Map.of("message", "Changes committed and pushed to GitHub.", "branch", ref,
-                "commitSha", newCommit.path("sha").asText(), "commitUrl", newCommit.path("html_url").asText(),
-                "ref", updatedRef.path("ref").asText());
+        String pushedSha = newCommit.path("sha").asText();
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("message", "Changes committed and pushed to GitHub.");
+        result.put("branch", ref); result.put("commitSha", pushedSha);
+        result.put("commitUrl", newCommit.path("html_url").asText());
+        result.put("ref", updatedRef.path("ref").asText());
+        try {
+            var analysis = repositoryAnalysisService.analyze(repo, ref, pushedSha);
+            result.put("analysisStatus", "COMPLETED");
+            result.put("analysisReviewId", analysis.reviewId());
+            result.put("analysisQualityScore", analysis.qualityScore());
+            result.put("analysisFindingCount", analysis.findings() == null ? 0 : analysis.findings().size());
+        } catch (Exception analysisError) {
+            result.put("analysisStatus", "FAILED");
+            result.put("analysisMessage", "Push succeeded, but post-push analysis failed: " + analysisError.getMessage());
+        }
+        return result;
     }
 
     private ConnectedRepository ownedRepository(String email, Long id) {
