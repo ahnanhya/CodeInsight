@@ -127,14 +127,5 @@ export const getSecurityScanHistory = (repositoryId) =>
 export default api;
 
 
-// Advanced repository risk and cross-repository comparison
+// Individual repository risk assessment
 export const getRepositoryRisk = (repositoryId) => api.get(`/risk/repositories/${repositoryId}`);
-export const getCrossRepositoryRisk = () => api.get("/risk/cross-repository");
-
-// Git branch management and push analysis
-export const getGitBranches = (repositoryId) => api.get(`/git/repositories/${repositoryId}/branches`);
-export const getGitTree = (repositoryId, branch) => api.get(`/git/repositories/${repositoryId}/tree`, { params: { branch } });
-export const getGitFile = (repositoryId, branch, path) => api.get(`/git/repositories/${repositoryId}/file`, { params: { branch, path } });
-export const commitGitFiles = (repositoryId, payload) => api.post(`/git/repositories/${repositoryId}/commit`, payload);
-export const createGitBranch = (repositoryId, payload) => api.post(`/git/repositories/${repositoryId}/branches`, payload);
-export const deleteGitBranch = (repositoryId, branch) => api.delete(`/git/repositories/${repositoryId}/branches`, { params: { branch } });

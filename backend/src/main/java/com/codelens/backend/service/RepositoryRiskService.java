@@ -1,40 +1,29 @@
 package com.codelens.backend.service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.codelens.backend.entity.CodeFinding;
 import com.codelens.backend.entity.CodeReview;
 import com.codelens.backend.entity.ConnectedRepository;
 import com.codelens.backend.repository.CodeFindingRepository;
 import com.codelens.backend.repository.CodeReviewRepository;
-import com.codelens.backend.repository.ConnectedRepositoryRepository;
-import com.codelens.backend.repository.UserRepository;
 
 /** Deterministic repository risk model based on the latest completed source analysis. */
 @Service
 public class RepositoryRiskService {
     private final ConnectedRepositoryService repositories;
-    private final ConnectedRepositoryRepository repositoryStore;
-    private final UserRepository users;
     private final CodeReviewRepository reviews;
     private final CodeFindingRepository findings;
 
     public RepositoryRiskService(ConnectedRepositoryService repositories,
-            ConnectedRepositoryRepository repositoryStore, UserRepository users,
             CodeReviewRepository reviews, CodeFindingRepository findings) {
         this.repositories = repositories;
-        this.repositoryStore = repositoryStore;
-        this.users = users;
         this.reviews = reviews;
         this.findings = findings;
     }
@@ -42,22 +31,6 @@ public class RepositoryRiskService {
     public Map<String, Object> risk(String email, Long repositoryId) {
         ConnectedRepository repo = repositories.getOwnedRepository(email, repositoryId);
         return assess(repo);
-    }
-
-    public Map<String, Object> crossRepository(String email) {
-        var user = users.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found."));
-        List<Map<String, Object>> items = repositoryStore.findAllByUser_IdOrderByConnectedAtDesc(user.getId())
-                .stream().map(this::assess).sorted(Comparator.comparingInt(
-                        item -> -((Number) item.get("riskScore")).intValue())).toList();
-        int total = items.stream().mapToInt(item -> ((Number) item.get("riskScore")).intValue()).sum();
-        int average = items.isEmpty() ? 0 : (int) Math.round((double) total / items.size());
-        long critical = items.stream().filter(item -> ((Number) item.get("riskScore")).intValue() >= 75).count();
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("repositoryCount", items.size()); result.put("averageRiskScore", average);
-        result.put("criticalRepositories", critical); result.put("repositories", items);
-        result.put("generatedAt", LocalDateTime.now());
-        return result;
     }
 
     private Map<String, Object> assess(ConnectedRepository repo) {

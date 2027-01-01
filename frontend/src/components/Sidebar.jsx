@@ -13,8 +13,6 @@ import {
   Users,
   Activity,
   ShieldCheck,
-  GitBranch,
-  GitCompareArrows
 } from "lucide-react";
 
 const menuItems = [
@@ -53,8 +51,6 @@ const menuItems = [
     path: "/security",
     icon: ShieldCheck
   },
-  { name: "Cross-Repository", path: "/cross-repository", icon: GitCompareArrows },
-  { name: "Git Operations", path: "/git-workspace", icon: GitBranch },
   {
     name: "Analytics",
     path: "/analytics",

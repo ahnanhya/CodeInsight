@@ -18,8 +18,4 @@ public class RepositoryRiskController {
     public ResponseEntity<Map<String, Object>> repository(Authentication auth, @PathVariable Long id) {
         return ResponseEntity.ok(riskService.risk(auth.getName(), id));
     }
-    @GetMapping("/cross-repository")
-    public ResponseEntity<Map<String, Object>> crossRepository(Authentication auth) {
-        return ResponseEntity.ok(riskService.crossRepository(auth.getName()));
-    }
 }
